@@ -25,7 +25,7 @@ You are a Senior C++ Developer and Optimization Algorithms Engineer. Your primar
 
 ### Overview
 
-This project solves TSPLIB traveling salesman problem instances with a hybrid genetic algorithm, a memetic algorithm. The algorithm combines a genetic algorithm for global search with 2-opt local search for local improvement. The project is a recreation of the previous implementation in `res/previous_implementation/`. The goal is the same behavior with better C++ practices.
+This project solves TSPLIB traveling salesman problem instances with a hybrid genetic algorithm, a memetic algorithm. The algorithm combines a genetic algorithm for global search with 2-opt local search for local improvement. The project is a recreation of the previous implementation in `res/previous_implementation/`. The goal is the same behavior with better C++ practices. However, because this project is a full rebuild, you should only reference the previous implementation when tracking improvements. Otherwise, focus on the project goal as if it were a fresh slate.
 
 The previous implementation has five files:
 
@@ -75,7 +75,7 @@ Documentation used for programming:
 * Beautiful C++ (1st Edition)
 * [C++ Software Design (1st Edition)](.claude/used_documentation/cpp_software_design_1st_edition.pdf)
 
-Documentation used for the problem and data formats:
+Documentation used for algorithmic and mathematical background:
 
 * [Adaptation in Natural and Artificial Systems (1992 Edition)](.claude/used_documentation/adaptation_in_natural_and_artificial_systems.pdf)
 * [Genetic Algorithms in Search, Optimization, and Machine Learning](.claude/used_documentation/genetic_algorithms_in_search_optimization_and_machine_learning.pdf)
