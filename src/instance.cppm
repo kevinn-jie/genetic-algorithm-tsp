@@ -15,6 +15,7 @@ export struct InstanceFile
     std::vector<Vertex> vertices;
 };
 
+// NOTE: std::string_view for function read-only
 std::string trim_whitespace(std::string_view substring)
 {
     auto const first_position{substring.find_first_not_of(" \t\r")};
@@ -59,6 +60,7 @@ export InstanceFile parse_instance_file(std::filesystem::path const& file_path)
             continue;
         }
 
+        // NOTE: TSPLIB95 calls key-value pairs keyword-data
         std::string const keyword{trim_whitespace(line.substr(0, colon_position))};
         if (keyword == "NAME")
         {
