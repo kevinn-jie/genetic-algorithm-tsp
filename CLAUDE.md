@@ -77,4 +77,11 @@ Documentation used for programming:
 
 Documentation used for the problem and data formats:
 
-* 
+* [Adaptation in Natural and Artificial Systems (1992 Edition)](.claude/used_documentation/adaptation_in_natural_and_artificial_systems.pdf)
+* [Genetic Algorithms in Search, Optimization, and Machine Learning](.claude/used_documentation/genetic_algorithms_in_search_optimization_and_machine_learning.pdf)
+* [Genetic Algorithms for the Travelling Salesman Problem: A Review of Representations and Operators](.claude/used_documentation/genetic_algorithms_for_the_travelling_salesman_problem_a_review_of_representations_and_operators.pdf)
+* [An Analysis of Several Heuristics for the Traveling Salesman Problem](<.claude/used_documentation/an_analysis_of_several _heuristics_for_the_traveling_salesman_problem.pdf>)
+* [An Effective Implementation of the Lin-Kernighan Traveling Salesman Heuristic](.claude/used_documentation/an_effective_implementation_of_the_lin-kernighan_traveling_salesman_heuristic.pdf)
+* [On the Empirical Time Complexity of Finding Optimal Solutions vs. Proving Optimality for Euclidean TSP Instances](.claude/used_documentation/on_the_empirical_time_complexity_of_finding_optimasolutions_vs_proving_optimality_for_euclidean_tsp_instances.pdf)
+* [The Traveling Salesman Problem: A Computational Study](.claude/used_documentation/the_traveling_salesman_problem_a_computational_study.pdf)
+* [Introduction to Algorithms (3rd Edition)](.claude/used_documentation/introduction_to_algorithms.pdf) 
