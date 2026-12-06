@@ -9,13 +9,13 @@ export struct Vertex
     double y_coord;
 };
 
-export struct Instance
+export struct InstanceFile
 {
     std::string name;
     std::vector<Vertex> vertices;
 };
 
-std::string trim_whitespace(std::string const& substring)
+std::string trim_whitespace(std::string_view substring)
 {
     auto const first_position{substring.find_first_not_of(" \t\r")};
     if (first_position == std::string::npos)
@@ -27,12 +27,18 @@ std::string trim_whitespace(std::string const& substring)
     return substring.substr(first_position, last_position - first_position + 1);
 }
 
-export Instance parse_instance_file(std::filesystem::path const& file_path)
+// TODO: split into non-exported read_header(std::istream&) and read_vertices(std::istream&) (two file parts, two jobs; istream& allows tests with istringstream)
+//       See: A Tour of C++, 1.10 [7]-[9], p. 19; A Tour of C++, 11.7.3, p. 147; TSPLIB 95, 1
+// TODO: read DIMENSION and throw if the vertex count differs (the >> loop stops silently at a bad or cut-off line)
+//       See: TSPLIB 95, 1.1.4; A Tour of C++, 4.6 [1], p. 51
+// TODO: decide the key for the optimum lookup before you use `name` for it (linhp318.tsp has NAME lin318, a different optimum)
+//       See: res/instances/euc2d/linhp318.tsp; res/optimal_tour_lengths.txt, lines 34-35
+export InstanceFile parse_instance_file(std::filesystem::path const& file_path)
 {
     std::ifstream file{file_path};
     if (!file)
     {
-        throw std::runtime_error{"error: cannot open " + file_path.string()};
+        throw std::runtime_error{"cannot open " + file_path.string()};
     }
 
     std::string name;
@@ -53,8 +59,8 @@ export Instance parse_instance_file(std::filesystem::path const& file_path)
             continue;
         }
 
-        std::string const section{trim_whitespace(line.substr(0, colon_position))};
-        if (section == "NAME")
+        std::string const keyword{trim_whitespace(line.substr(0, colon_position))};
+        if (keyword == "NAME")
         {
             name = trim_whitespace(line.substr(colon_position + 1));
         }
@@ -62,7 +68,7 @@ export Instance parse_instance_file(std::filesystem::path const& file_path)
 
     if (!in_coord_section)
     {
-        throw std::runtime_error{"error: cannot find NODE_COORD_SECTION in " + file_path.string()};
+        throw std::runtime_error{"cannot find NODE_COORD_SECTION in " + file_path.string()};
     }
 
     std::vector<Vertex> vertices;
@@ -72,13 +78,13 @@ export Instance parse_instance_file(std::filesystem::path const& file_path)
 
     while (file >> vertex_id >> x_coord >> y_coord)
     {
-        vertices.pushback(Vertext{vertex_id, x_coord, y_coord});
+        vertices.push_back(Vertex{vertex_id, x_coord, y_coord});
     }
 
     if (vertices.empty())
     {
-        throw std::runtime_error{"error: no vertices in " + file_path.string()}
+        throw std::runtime_error{"no vertices in " + file_path.string()};
     }
 
-    return Instance{name, std::move(vertices)};
+    return InstanceFile{name, std::move(vertices)};
 }
