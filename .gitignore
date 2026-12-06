@@ -1,3 +1,6 @@
 .claude/used_documentation/
 .vscode
 build/*
+res/*
+!res/optimal_tour_lengths.txt
+!res/tsplib95_problems.tar.gz

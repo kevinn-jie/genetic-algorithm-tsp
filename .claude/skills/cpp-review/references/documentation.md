@@ -27,8 +27,14 @@ Extracted text can lose symbols in formulas. Use the `Read` tool with `pages` to
 | *A Tour of C++* | Section, and advice number in brackets | PDF page - 13 |
 | *C++ Software Design* | Guideline number | PDF page, written as `PDF p.` (the file has no printed page numbers) |
 | *Beautiful C++* | Chapter and Core Guideline ID | Chapter start page from the table below |
-| *Options, Futures, and Other Derivatives* | Section | PDF page - 22 |
-| *Lecture 7: Black-Scholes Theory* | Section or equation number | PDF page, written as `PDF p.` |
+| *Adaptation in Natural and Artificial Systems* | Chapter or section | Printed page on the page (the offset changes in the file) |
+| *Genetic Algorithms in Search, Optimization, and Machine Learning* | Chapter | Printed page on the page (scanned file, see below) |
+| *Genetic Algorithms for the Travelling Salesman Problem* | Section | PDF page + 128 |
+| *An Analysis of Several Heuristics for the Traveling Salesman Problem* | Section or theorem | PDF page + 562 |
+| *An Effective Implementation of the Lin-Kernighan Traveling Salesman Heuristic* | Section | PDF page |
+| *On the Empirical Time Complexity of Finding Optimal Solutions vs. Proving Optimality* | Section | PDF page, written as `PDF p.` (the file has no printed page numbers) |
+| *The Traveling Salesman Problem: A Computational Study* | Section | PDF page - 13 |
+| *Introduction to Algorithms* | Section | PDF page - 21 |
 | C++ Core Guidelines (online) | Rule ID | None |
 
 ## A Tour of C++
@@ -95,5 +101,20 @@ There is no local copy. The contents below come from the [publisher's page](http
 
 ## Mathematics References
 
-- ***Options, Futures, and Other Derivatives*:** Use it for pricing formulas, boundary conditions, and limits. Chapter 14 covers Black-Scholes-Merton.
-- ***Lecture 7: Black-Scholes Theory*:** Use it for derivations.
+Use these documents to check the algorithm and its mathematics.
+
+| Document | Use it for |
+| --- | --- |
+| *Adaptation in Natural and Artificial Systems* (Holland, 1992) | Genetic algorithm theory: schemata and the schema theorem. |
+| *Genetic Algorithms in Search, Optimization, and Machine Learning* (Goldberg) | Genetic algorithm basics: selection, crossover, mutation, and parameters. |
+| *Genetic Algorithms for the Travelling Salesman Problem* (Larrañaga et al., 1999) | Tour representations, crossover operators (order crossover OX1 in 4.3.3), and mutation operators (exchange mutation). |
+| *An Analysis of Several Heuristics for the Traveling Salesman Problem* (Rosenkrantz, Stearns, Lewis) | Construction heuristics (nearest neighbor, insertion) and their worst-case bounds. |
+| *An Effective Implementation of the Lin-Kernighan Traveling Salesman Heuristic* (Helsgaun) | 2-opt moves (section 2), Lin-Kernighan, and candidate sets. |
+| *On the Empirical Time Complexity of Finding Optimal Solutions vs. Proving Optimality* (Hoos, Stützle, 2014) | Run time of the exact solver Concorde on Euclidean instances. |
+| *The Traveling Salesman Problem: A Computational Study* (Applegate et al.) | Tour finding and Lin-Kernighan (chapter 15), Concorde and TSPLIB results (chapter 16). |
+| *Introduction to Algorithms* (Cormen et al., 3rd Edition) | Complexity analysis, data structures, and the approximation of the TSP (35.2). |
+
+### Special Cases
+
+- ***Genetic Algorithms in Search, Optimization, and Machine Learning*:** The PDF is a scan with no text layer, so `pdftotext` returns nothing. Use the `Read` tool with `pages` to see the pages. Its offset between PDF page and printed page is not confirmed.
+- ***Adaptation in Natural and Artificial Systems*:** The file is an excerpt with added pages, so the offset changes (for example PDF page 120 is printed page 100, and PDF page 200 is printed page 172). Always read the printed page number from the page header.
