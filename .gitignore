@@ -1,6 +1,7 @@
-.claude/used_documentation/
-.vscode
+.claude/used_documentation
 build/*
+!.gitkeep
 res/*
 !res/optimal_tour_lengths.txt
 !res/tsplib95_problems.tar.gz
+gcm.cache/
