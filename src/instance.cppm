@@ -130,6 +130,7 @@ export InstanceFile read_instance_file(std::filesystem::path const& file_path)
         throw std::runtime_error{"cannot open "};
     }
 
+    // NOTE: split into helpers (one function, one responsibility)
     Header header{read_header(file)};
     std::vector<Node> nodes{read_nodes(file, header.dimension)};
     return InstanceFile{std::move(header.name), std::move(nodes)};
