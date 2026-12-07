@@ -28,30 +28,23 @@ std::string trim_whitespace(std::string_view substring)
     return substring.substr(first_position, last_position - first_position + 1);
 }
 
-// TODO: split into non-exported read_header(std::istream&) and read_vertices(std::istream&) (two file parts, two jobs; istream& allows tests with istringstream)
-//       See: A Tour of C++, 1.10 [7]-[9], p. 19; A Tour of C++, 11.7.3, p. 147; TSPLIB 95, 1
+struct Header
+{
+    std::string name;
+};
+
 // TODO: read DIMENSION and throw if the vertex count differs (the >> loop stops silently at a bad or cut-off line)
 //       See: TSPLIB 95, 1.1.4; A Tour of C++, 4.6 [1], p. 51
-// TODO: decide the key for the optimum lookup before you use `name` for it (linhp318.tsp has NAME lin318, a different optimum)
-//       See: res/instances/euc2d/linhp318.tsp; res/optimal_tour_lengths.txt, lines 34-35
-export InstanceFile parse_instance_file(std::filesystem::path const& file_path)
+Header read_header(std::istream& file)
 {
-    std::ifstream file{file_path};
-    if (!file)
-    {
-        throw std::runtime_error{"cannot open " + file_path.string()};
-    }
-
-    std::string name;
-    bool in_coord_section{false};
+    Header header;
 
     std::string line;
     while (std::getline(file, line))
     {
         if (line.starts_with("NODE_COORD_SECTION"))
         {
-            in_coord_section = true;
-            break;
+            return header;
         }
 
         auto const colon_position{line.find(':')};
@@ -64,14 +57,28 @@ export InstanceFile parse_instance_file(std::filesystem::path const& file_path)
         std::string const keyword{trim_whitespace(line.substr(0, colon_position))};
         if (keyword == "NAME")
         {
-            name = trim_whitespace(line.substr(colon_position + 1));
+            header.name = trim_whitespace(line.substr(colon_position + 1));
         }
     }
 
-    if (!in_coord_section)
+    // TODO: main adds "error: " and file path
+    throw std::runtime_error{"cannot find NODE_COORD_SECTION in "};
+}
+
+// TODO: split into non-exported read_header(std::istream&) and read_vertices(std::istream&) (two file parts, two jobs; istream& allows tests with istringstream)
+//       See: A Tour of C++, 1.10 [7]-[9], p. 19; A Tour of C++, 11.7.3, p. 147; TSPLIB 95, 1
+// TODO: decide the key for the optimum lookup before you use `name` for it (linhp318.tsp has NAME lin318, a different optimum)
+//       See: res/instances/euc2d/linhp318.tsp; res/optimal_tour_lengths.txt, lines 34-35
+export InstanceFile parse_instance_file(std::filesystem::path const& file_path)
+{
+    std::ifstream file{file_path};
+    if (!file)
     {
-        throw std::runtime_error{"cannot find NODE_COORD_SECTION in " + file_path.string()};
+        // TODO: main adds "error: " and file path
+        throw std::runtime_error{"cannot open "};
     }
+
+    Header header{read_header(file)};
 
     std::vector<Vertex> vertices;
     int vertex_id{};
@@ -85,7 +92,8 @@ export InstanceFile parse_instance_file(std::filesystem::path const& file_path)
 
     if (vertices.empty())
     {
-        throw std::runtime_error{"no vertices in " + file_path.string()};
+        // TODO: main adds "error: " and file path
+        throw std::runtime_error{"no vertices in "};
     }
 
     return InstanceFile{name, std::move(vertices)};
