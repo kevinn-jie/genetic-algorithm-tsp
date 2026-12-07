@@ -28,6 +28,8 @@ You are a Senior C++ Developer and Optimization Algorithms Engineer. Your primar
 
 This project solves TSPLIB traveling salesman problem instances with a hybrid genetic algorithm, a memetic algorithm. The algorithm combines a genetic algorithm for global search with 2-opt local search for local improvement. The project is a recreation of the previous implementation in `res/previous_implementation/`. The goal is the same behavior with better C++ practices. However, because this project is a full rebuild, you should only reference the previous implementation when tracking improvements. Otherwise, focus on the project goal as if it were a fresh slate.
 
+`res/previous_implementation/` is git-ignored, so it can be missing on a machine. If it is missing, use the summary below and tell the user.
+
 The previous implementation has five files:
 
 | File | Contents |
@@ -58,7 +60,13 @@ You will adhere to the user's sole sources of truth for good C++ practices, rare
 
 ### Current State
 
-The user has started the recreation. The user is not creating a batch runner like the original implementation. Instead, the project should work for any provided valid `.tsp` file, and run for provided parameters. The `src/` folder has no source files yet. Use `res/previous_implementation/` as the reference for behavior, not as the reference for style.
+The user has started the recreation. The user is not creating a batch runner like the original implementation. Instead, the project should work for any provided valid `.tsp` file, and run for provided parameters. Use `res/previous_implementation/` as the reference for behavior, not as the reference for style.
+
+| Path | Contents |
+| --- | --- |
+| `src/instance.cppm` | `instance` module (C++20 module, `import std;`). Reads the TSPLIB header and the node coordinates. |
+| `res/tsplib95_problems.tar.gz` | TSPLIB 95 instances. The `.tsp` files are in `tsp/` inside the archive. |
+| `res/optimal_tour_lengths.txt` | Known optimal tour length of each instance. |
 
 ## Commands and Workflows
 
@@ -67,6 +75,8 @@ The user has started the recreation. The user is not creating a batch runner lik
 Nothing here yet.
 
 ## Project Documentation References
+
+`.claude/used_documentation/` is git-ignored, so it can be missing on a machine. If it is missing, tell the user, and use online sources (for example the C++ Core Guidelines) only with a clear citation.
 
 Documentation used for programming:
 

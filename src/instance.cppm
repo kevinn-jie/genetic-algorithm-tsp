@@ -49,8 +49,10 @@ std::size_t read_dimension(std::string_view substring)
     return dimension;
 }
 
-// TODO: read DIMENSION and throw if the node count differs (the >> loop stops silently at a bad or cut-off line)
-//       See: TSPLIB 95, 1.1.4; A Tour of C++, 4.6 [1], p. 51
+// TODO: read EDGE_WEIGHT_TYPE and throw if it is missing or not EUC_2D (GEO, CEIL_2D, and ATT files parse now but need other distance functions)
+//       See: TSPLIB 95, 1.1.6, p. 2; C++ Core Guidelines, E.2
+// TODO: throw at a FIXED_EDGES_SECTION line (the loop skips it, so linhp318 loses its required edge 1-214)
+//       See: TSPLIB 95, 1.2.5, p. 5; TSPLIB 95, 4 (remark 1), p. 15
 Header read_header(std::istream& file)
 {
     Header header;
@@ -93,6 +95,8 @@ Header read_header(std::istream& file)
     throw std::runtime_error{"cannot find NODE_COORD_SECTION in "};
 }
 
+// TODO: throw if the id of node i is not i + 1 (later code uses the vector index as the node number)
+//       See: TSPLIB 95, 1.2.1, p. 4; C++ Core Guidelines, E.2
 std::vector<Node> read_nodes(std::istream& file, std::size_t dimension)
 {
     std::vector<Node> nodes;
@@ -116,7 +120,7 @@ std::vector<Node> read_nodes(std::istream& file, std::size_t dimension)
 }
 
 // TODO: decide the key for the optimum lookup before you use `name` for it (linhp318.tsp has NAME lin318, a different optimum)
-//       See: res/instances/euc2d/linhp318.tsp; res/optimal_tour_lengths.txt, lines 34-35
+//       See: res/tsplib95_problems.tar.gz, tsp/linhp318.tsp; res/optimal_tour_lengths.txt, lines 34-35
 export InstanceFile read_instance_file(std::filesystem::path const& file_path)
 {
     std::ifstream file{file_path};
