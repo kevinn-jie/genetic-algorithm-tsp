@@ -26,7 +26,7 @@ std::string trim_whitespace(std::string_view substring) {
     }
 
     auto const last_position{substring.find_last_not_of(" \t\r")};
-    return substring.substr(first_position, last_position - first_position + 1);
+    return std::string{substring.substr(first_position, last_position - first_position + 1)};
 }
 
 std::size_t read_dimension(std::string_view substring) {
@@ -103,7 +103,7 @@ std::vector<Node> read_nodes(std::istream& file, std::size_t dimension) {
     while (file >> node_id >> x_coord >> y_coord) {
         if (std::cmp_not_equal(node_id, nodes.size() + 1)) {
             // TODO: main adds "error: " and file path
-            throw std::runtime_error{"node " + std::to_string(node_id) + " is out of order in "}
+            throw std::runtime_error{"node " + std::to_string(node_id) + " is out of order in "};
         }
 
         nodes.push_back(Node{node_id, x_coord, y_coord});
