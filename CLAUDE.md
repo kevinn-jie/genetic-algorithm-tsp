@@ -68,6 +68,8 @@ The user has started the recreation. The user is not creating a batch runner lik
 | `res/tsplib95_problems.tar.gz` | TSPLIB 95 instances. The `.tsp` files are in `tsp/` inside the archive. |
 | `res/optimal_tour_lengths.txt` | Known optimal tour length of each instance. |
 
+The user just finished building the instance file loader for reading TSPLIB headers and node coordinates.
+
 ## Commands and Workflows
 
 ### Build and Test
