@@ -14,7 +14,6 @@ export struct InstanceFile {
 };
 
 struct Header {
-    std::string name;
     std::size_t dimension{};
     std::string edge_weight_type;
 };
@@ -77,9 +76,7 @@ Header read_header(std::istream& file) {
         // NOTE: TSPLIB95 calls key-value pairs keyword-data
         std::string const keyword{trim_whitespace(line.substr(0, colon_position))};
         std::string const data{trim_whitespace(line.substr(colon_position + 1))};
-        if (keyword == "NAME") {
-            header.name = data;
-        } else if (keyword == "DIMENSION") {
+        if (keyword == "DIMENSION") {
             header.dimension = read_dimension(data);
         } else if (keyword == "EDGE_WEIGHT_TYPE") {
             // NOTE: only Euclidean 2D edges are acceptable
@@ -96,8 +93,6 @@ Header read_header(std::istream& file) {
     throw std::runtime_error{"cannot find NODE_COORD_SECTION in "};
 }
 
-// TODO: throw if the id of node i is not i + 1 (later code uses the vector index as the node number)
-//       See: TSPLIB 95, 1.2.1, p. 4; C++ Core Guidelines, E.2
 std::vector<Node> read_nodes(std::istream& file, std::size_t dimension) {
     std::vector<Node> nodes;
     nodes.reserve(dimension);
@@ -106,6 +101,11 @@ std::vector<Node> read_nodes(std::istream& file, std::size_t dimension) {
     double x_coord{};
 
     while (file >> node_id >> x_coord >> y_coord) {
+        if (std::cmp_not_equal(node_id, nodes.size() + 1)) {
+            // TODO: main adds "error: " and file path
+            throw std::runtime_error{"node " + std::to_string(node_id) + " is out of order in "}
+        }
+
         nodes.push_back(Node{node_id, x_coord, y_coord});
     }
 
@@ -117,8 +117,6 @@ std::vector<Node> read_nodes(std::istream& file, std::size_t dimension) {
     return nodes;
 }
 
-// TODO: decide the key for the optimum lookup before you use `name` for it (linhp318.tsp has NAME lin318, a different optimum)
-//       See: res/tsplib95_problems.tar.gz, tsp/linhp318.tsp; res/optimal_tour_lengths.txt, lines 34-35
 export InstanceFile read_instance_file(std::filesystem::path const& file_path) {
     std::ifstream file{file_path};
     if (!file) {
@@ -127,7 +125,9 @@ export InstanceFile read_instance_file(std::filesystem::path const& file_path) {
     }
 
     // NOTE: split into helpers (one function, one responsibility)
-    Header header{read_header(file)};
+    Header const header{read_header(file)};
     std::vector<Node> nodes{read_nodes(file, header.dimension)};
-    return InstanceFile{std::move(header.name), std::move(nodes)};
+
+    // NOTE: NAME is inconsistent sometimes, so use file stem
+    return InstanceFile{file_path.stem().string(), std::move(nodes)};
 }
