@@ -5,3 +5,4 @@ res/*
 !res/optimal_tour_lengths.txt
 !res/tsplib95_problems.tar.gz
 gcm.cache/
+temp.md
