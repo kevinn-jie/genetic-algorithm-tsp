@@ -30,6 +30,16 @@ public:
         }
     }
 
+    // NOTE: precondition (not checked, hot path): each index is from 0 to node_count() - 1
+    int operator()(int node1, int node2) const noexcept {
+        // NOTE: convert before the multiplication, an int product can overflow
+        return distances[static_cast<std::size_t>(node1) * dimension + static_cast<std::size_t>(node2)];
+    }
+
+    std::size_t get_dimension() const noexcept {
+        return dimension;
+    }
+
 private:
     std::size_t dimension;
     std::vector<int> distances;

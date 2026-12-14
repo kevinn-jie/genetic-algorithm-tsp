@@ -2,15 +2,15 @@
 
 ## Status
 
-**Last update:** 2026-12-12
+**Last update:** 2026-12-14
 
-**Now:** The user edited steps 1 and 2, and `cpp-review` is done for them. They wait for the user's acceptance. Do not start step 3 before that.
+**Now:** The user accepted steps 1 and 2. Step 3 is written and waits for the user's acceptance. Do not start step 4 before that.
 
 | Step | Work | Status | Check |
 | --- | --- | --- | --- |
-| 1 | `compute_distance` | In review | `pcb442` identity tour = 221,440 |
-| 2 | `DistanceMatrix` constructor and data members | In review | Size, zero diagonal, and symmetry correct for `pcb442`, `a280`, `berlin52` |
-| 3 | `operator()` and `dimension()` | Not started | |
+| 1 | `compute_distance` | Done | `pcb442` identity tour = 221,440 |
+| 2 | `DistanceMatrix` constructor and data members | Done | Size, zero diagonal, and symmetry correct for `pcb442`, `a280`, `berlin52` |
+| 3 | `operator()` and `node_count()` | In review | All cells correct for `pcb442`, `a280`, `berlin52`, `pr2392` |
 | 4 | `compute_tour_length` | Not started | |
 | 5 | `test/distance_test.cpp` | Not started | |
 | 6 | Verification and `cpp-review` | Not started | |
@@ -21,9 +21,8 @@ Status values: Not started, In progress, In review, Done, Blocked. A step is Don
 
 * `compute_distance` has one TODO: state its precondition.
 * `instance` must reject coordinates that make a distance too large for `int` (user decision). This work is not started.
-* Step 3 needs a name for the size function. `dimension()` conflicts with the data member `dimension`.
 
-**Known limits now:** `DistanceMatrix` has no public read function until step 3, so other modules cannot use it. The checks used a temporary copy outside the repository.
+**Known limits now:** The repository has no test until step 5. The checks used a temporary program outside the repository.
 
 ### Log
 
@@ -34,6 +33,8 @@ Status values: Not started, In progress, In review, Done, Blocked. A step is Don
 | 2026-12-12 | The user changed names: members `dimension` and `distances`, parameter `nodes_`. |
 | 2026-12-12 | `cpp-review` of `src/distance.cppm`: one TODO added. The file compiles with no warnings. |
 | 2026-12-12 | Added the `noexcept` decisions to the plan. The user added `noexcept` to `compute_distance`. |
+| 2026-12-14 | The user accepted steps 1 and 2, and the name `node_count()`. |
+| 2026-12-14 | Claude wrote step 3 in `src/distance.cppm`. The file compiles with no warnings. No `cpp-review`, as the user asked. |
 
 **Update rule:** At the end of each sitting, update the date, the "Now" line, the step table, the open feedback, and the log.
 
@@ -48,7 +49,7 @@ This plan gives the specification, the design choices, and the open consideratio
 | File | Change | Author |
 | --- | --- | --- |
 | `.claude/plans/distance_module.md` | This plan and its status | Claude |
-| `src/distance.cppm` | Implement the module | Claude (steps 1 and 2), not assigned (steps 3 and 4) |
+| `src/distance.cppm` | Implement the module | Claude (steps 1 to 3), not assigned (step 4) |
 | `test/distance_test.cpp` | New test program | Not assigned |
 | `src/instance.cppm` | No change. Reuse `Node`, `InstanceFile`, and `read_instance_file`. | None |
 
@@ -79,8 +80,8 @@ export class DistanceMatrix {
 public:
     explicit DistanceMatrix(std::span<Node const> nodes_);
 
-    int operator()(int first, int second) const noexcept;
-    std::size_t dimension() const noexcept;  // rename: conflicts with the data member
+    int operator()(int node1, int node2) const noexcept;
+    std::size_t node_count() const noexcept;
 
 private:
     std::size_t dimension;
@@ -105,7 +106,7 @@ export long long compute_tour_length(std::span<int const> tour, DistanceMatrix c
 * **Index:** node index = TSPLIB node ID - 1. `read_nodes` in `src/instance.cppm` already guarantees the order.
 * **Layout:** one flat vector, row-major. Cell `(a, b)` is at `a * dimension + b`.
 * **Cost:** O(n²) time and memory to build. O(1) to read.
-* **Precondition of `operator()`:** each index is from 0 to `dimension() - 1`. The function does not check it.
+* **Precondition of `operator()`:** each index is from 0 to `node_count() - 1`. The function does not check it.
 * **Errors:** the constructor can throw `std::bad_alloc`. It does not catch it.
 
 ### `compute_tour_length`
