@@ -2,16 +2,16 @@
 
 ## Status
 
-**Last update:** 2026-12-14
+**Last update:** 2026-12-15
 
-**Now:** The user accepted steps 1 and 2. Step 3 is written and waits for the user's acceptance. Do not start step 4 before that.
+**Now:** The user accepted step 3. Step 4 is written and waits for the user's acceptance. Do not start step 5 before that.
 
 | Step | Work | Status | Check |
 | --- | --- | --- | --- |
 | 1 | `compute_distance` | Done | `pcb442` identity tour = 221,440 |
 | 2 | `DistanceMatrix` constructor and data members | Done | Size, zero diagonal, and symmetry correct for `pcb442`, `a280`, `berlin52` |
-| 3 | `operator()` and `node_count()` | In review | All cells correct for `pcb442`, `a280`, `berlin52`, `pr2392` |
-| 4 | `compute_tour_length` | Not started | |
+| 3 | `operator()` and `get_dimension()` | Done | All cells correct for `pcb442`, `a280`, `berlin52`, `pr2392` |
+| 4 | `compute_tour_length` | In review | Optimal tours of `berlin52`, `a280`, `pcb442`, `pr2392` correct; `pcb442` identity = 221,440; 1 node = 0; 400 random tours agree with a loop |
 | 5 | `test/distance_test.cpp` | Not started | |
 | 6 | Verification and `cpp-review` | Not started | |
 
@@ -35,6 +35,8 @@ Status values: Not started, In progress, In review, Done, Blocked. A step is Don
 | 2026-12-12 | Added the `noexcept` decisions to the plan. The user added `noexcept` to `compute_distance`. |
 | 2026-12-14 | The user accepted steps 1 and 2, and the name `node_count()`. |
 | 2026-12-14 | Claude wrote step 3 in `src/distance.cppm`. The file compiles with no warnings. No `cpp-review`, as the user asked. |
+| 2026-12-15 | The user renamed `node_count()` to `get_dimension()` and accepted step 3. |
+| 2026-12-15 | Claude wrote step 4 in `src/distance.cppm` with `std::transform_reduce`. The file compiles with no warnings. |
 
 **Update rule:** At the end of each sitting, update the date, the "Now" line, the step table, the open feedback, and the log.
 
@@ -49,7 +51,7 @@ This plan gives the specification, the design choices, and the open consideratio
 | File | Change | Author |
 | --- | --- | --- |
 | `.claude/plans/distance_module.md` | This plan and its status | Claude |
-| `src/distance.cppm` | Implement the module | Claude (steps 1 to 3), not assigned (step 4) |
+| `src/distance.cppm` | Implement the module | Claude (steps 1 to 4) |
 | `test/distance_test.cpp` | New test program | Not assigned |
 | `src/instance.cppm` | No change. Reuse `Node`, `InstanceFile`, and `read_instance_file`. | None |
 
@@ -81,7 +83,7 @@ public:
     explicit DistanceMatrix(std::span<Node const> nodes_);
 
     int operator()(int node1, int node2) const noexcept;
-    std::size_t node_count() const noexcept;
+    std::size_t get_dimension() const noexcept;
 
 private:
     std::size_t dimension;
@@ -106,7 +108,7 @@ export long long compute_tour_length(std::span<int const> tour, DistanceMatrix c
 * **Index:** node index = TSPLIB node ID - 1. `read_nodes` in `src/instance.cppm` already guarantees the order.
 * **Layout:** one flat vector, row-major. Cell `(a, b)` is at `a * dimension + b`.
 * **Cost:** O(n²) time and memory to build. O(1) to read.
-* **Precondition of `operator()`:** each index is from 0 to `node_count() - 1`. The function does not check it.
+* **Precondition of `operator()`:** each index is from 0 to `get_dimension() - 1`. The function does not check it.
 * **Errors:** the constructor can throw `std::bad_alloc`. It does not catch it.
 
 ### `compute_tour_length`

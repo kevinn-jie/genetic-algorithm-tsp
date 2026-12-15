@@ -30,7 +30,7 @@ public:
         }
     }
 
-    // NOTE: precondition (not checked, hot path): each index is from 0 to node_count() - 1
+    // NOTE: precondition (not checked, hot path): each index is from 0 to get_dimension() - 1
     int operator()(int node1, int node2) const noexcept {
         // NOTE: convert before the multiplication, an int product can overflow
         return distances[static_cast<std::size_t>(node1) * dimension + static_cast<std::size_t>(node2)];
@@ -44,3 +44,20 @@ private:
     std::size_t dimension;
     std::vector<int> distances;
 };
+
+// NOTE: precondition (not checked): the tour is not empty and has each index from 0 to get_dimension() - 1 one time
+export long long compute_tour_length(std::span<int const> tour, DistanceMatrix const& distances) noexcept {
+    // NOTE: the closing edge from the last node back to the first node
+    long long const closing_edge{distances(tour.back(), tour.front())};
+
+    // NOTE: adds each pair (tour[i], tour[i + 1]); the lambda captures by reference so the matrix is not copied
+    return std::transform_reduce(
+        tour.begin(), tour.end() - 1,
+        tour.begin() + 1,
+        closing_edge,
+        std::plus<>{},
+        [&distances](int node1, int node2) {
+            return distances(node1, node2);
+        }
+    );
+}
