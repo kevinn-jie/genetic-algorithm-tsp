@@ -50,13 +50,6 @@ You will adhere to the user's sole sources of truth for good C++ practices, rare
 
 ### Current State
 
-The user has started the recreation. The user is not creating a batch runner like the original implementation. Instead, the project should work for any provided valid `.tsp` file, and run for provided parameters. Use `res/previous_implementation/` as the reference for behavior, not as the reference for style.
-
-| Path | Contents |
-| --- | --- |
-| `res/tsplib95_problems.tar.gz` | TSPLIB 95 instances. The `.tsp` files are in `tsp/` inside the archive. |
-| `res/optimal_tour_lengths.txt` | Known optimal tour length of each instance. |
-
 The user just finished building the instance file loader for reading TSPLIB headers and node coordinates and is now building the distance module for building and handling the distance matricies and calculations.
 
 ## Commands and Workflows
@@ -74,6 +67,7 @@ Documentation used for programming:
 * [A Tour of C++ (3rd Edition)](.claude/used_documentation/a_tour_of_cpp_3rd_edition.pdf)
 * Beautiful C++ (1st Edition)
 * [C++ Software Design (1st Edition)](.claude/used_documentation/cpp_software_design_1st_edition.pdf)
+* [keep-a-changelog](https://github.com/olivierlacan/keep-a-changelog/blob/main/CHANGELOG.md)
 
 Documentation used for algorithmic and mathematical background:
 
