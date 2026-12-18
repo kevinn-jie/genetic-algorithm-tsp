@@ -3,38 +3,38 @@ export module instance;
 import std;
 
 export struct Node {
-    int node_id;
-    double x_coord;
-    double y_coord;
+    int number;
+    double x_coordinate;
+    double y_coordinate;
 };
 
 export struct InstanceFile {
     std::string name;
-    std::vector<Node> nodes;
+    std::vector<Node> node_vector;
 };
 
-struct Header {
+struct Specification {
     std::size_t dimension{};
     std::string edge_weight_type;
 };
 
 // NOTE: std::string_view for function read-only
 std::string trim_whitespace(std::string_view substring) {
-    auto const first_position{substring.find_first_not_of(" \t\r")};
-    if (first_position == std::string::npos) {
+    auto const first_character_index{substring.find_first_not_of(" \t\r")};
+    if (first_character_index == std::string::npos) {
         return {};
     }
 
-    auto const last_position{substring.find_last_not_of(" \t\r")};
-    return std::string{substring.substr(first_position, last_position - first_position + 1)};
+    auto const last_character_index{substring.find_last_not_of(" \t\r")};
+    return std::string{substring.substr(first_character_index, last_character_index - first_character_index + 1)};
 }
 
 std::size_t read_dimension(std::string_view substring) {
     std::size_t dimension{};
-    auto const* const last_position{substring.data() + substring.size()};
-    auto const [end_position, error_code]{std::from_chars(substring.data(), last_position, dimension)};
+    auto const* const last_character_index{substring.data() + substring.size()};
+    auto const [end_index, error_code]{std::from_chars(substring.data(), last_character_index, dimension)};
 
-    if (error_code != std::errc{} || end_position != last_position || dimension == 0) {
+    if (error_code != std::errc{} || end_index != last_character_index || dimension == 0) {
         // TODO: main adds "error: " and file path
         throw std::runtime_error{"invalid DIMENSION in "};
     }
@@ -42,8 +42,8 @@ std::size_t read_dimension(std::string_view substring) {
     return dimension;
 }
 
-Header read_header(std::istream& file) {
-    Header header;
+Specification read_specification(std::istream& file) {
+    Specification specification;
 
     std::string line;
     while (std::getline(file, line)) {
@@ -55,29 +55,29 @@ Header read_header(std::istream& file) {
 
         if (line.starts_with("NODE_COORD_SECTION")) {
             // NOTE: dimensions must be defined
-            if (header.dimension == 0) {
+            if (specification.dimension == 0) {
                 // TODO: main adds "error: " and file path
                 throw std::runtime_error{"cannot find DIMENSION in "};
             }
 
             // NOTE: edge weight type must be known
-            if (header.edge_weight_type.empty()) {
+            if (specification.edge_weight_type.empty()) {
                 throw std::runtime_error{"cannot find EDGE_WEIGHT_TYPE in "};
             }
 
-            return header;
+            return specification;
         }
 
-        auto const colon_position{line.find(':')};
-        if (colon_position == std::string::npos) {
+        auto const colon_index{line.find(':')};
+        if (colon_index == std::string::npos) {
             continue;
         }
 
         // NOTE: TSPLIB95 calls key-value pairs keyword-data
-        std::string const keyword{trim_whitespace(line.substr(0, colon_position))};
-        std::string const data{trim_whitespace(line.substr(colon_position + 1))};
+        std::string const keyword{trim_whitespace(line.substr(0, colon_index))};
+        std::string const data{trim_whitespace(line.substr(colon_index + 1))};
         if (keyword == "DIMENSION") {
-            header.dimension = read_dimension(data);
+            specification.dimension = read_dimension(data);
         } else if (keyword == "EDGE_WEIGHT_TYPE") {
             // NOTE: only Euclidean 2D edges are acceptable
             if (data != "EUC_2D") {
@@ -85,7 +85,7 @@ Header read_header(std::istream& file) {
                 throw std::runtime_error{"EDGE_WEIGHT_TYPE " + data + " is not supported in "};
             }
 
-            header.edge_weight_type = data;
+            specification.edge_weight_type = data;
         }
     }
 
@@ -93,28 +93,28 @@ Header read_header(std::istream& file) {
     throw std::runtime_error{"cannot find NODE_COORD_SECTION in "};
 }
 
-std::vector<Node> read_nodes(std::istream& file, std::size_t dimension) {
-    std::vector<Node> nodes;
-    nodes.reserve(dimension);
-    int node_id{};
-    double y_coord{};
-    double x_coord{};
+std::vector<Node> read_node_vector(std::istream& file, std::size_t dimension) {
+    std::vector<Node> node_vector;
+    node_vector.reserve(dimension);
+    int node_number;
+    double node_x_coordinate{};
+    double node_y_coordinate{};
 
-    while (file >> node_id >> x_coord >> y_coord) {
-        if (std::cmp_not_equal(node_id, nodes.size() + 1)) {
+    while (file >> node_number >> node_x_coordinate >> node_y_coordinate) {
+        if (std::cmp_not_equal(node_number, node_vector.size() + 1)) {
             // TODO: main adds "error: " and file path
-            throw std::runtime_error{"node " + std::to_string(node_id) + " is out of order in "};
+            throw std::runtime_error{"node " + std::to_string(node_number) + " is out of order in "};
         }
 
-        nodes.push_back(Node{node_id, x_coord, y_coord});
+        node_vector.push_back(Node{node_number, node_x_coordinate, node_y_coordinate});
     }
 
-    if (nodes.size() != dimension) {
+    if (node_vector.size() != dimension) {
         // TODO: main adds "error: " and file path
         throw std::runtime_error{"node count differs from DIMENSION in "};
     }
 
-    return nodes;
+    return node_vector;
 }
 
 export InstanceFile read_instance_file(std::filesystem::path const& file_path) {
@@ -125,9 +125,9 @@ export InstanceFile read_instance_file(std::filesystem::path const& file_path) {
     }
 
     // NOTE: split into helpers (one function, one responsibility)
-    Header const header{read_header(file)};
-    std::vector<Node> nodes{read_nodes(file, header.dimension)};
+    Specification const specification{read_specification(file)};
+    std::vector<Node> node_vector{read_node_vector(file, specification.dimension)};
 
     // NOTE: NAME is inconsistent sometimes, so use file stem
-    return InstanceFile{file_path.stem().string(), std::move(nodes)};
+    return InstanceFile{file_path.stem().string(), std::move(node_vector)};
 }
