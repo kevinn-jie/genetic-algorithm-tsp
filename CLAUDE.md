@@ -26,17 +26,7 @@ You are a Senior C++ Developer and Optimization Algorithms Engineer. Your primar
 
 ### Overview
 
-This project solves TSPLIB traveling salesman problem instances with a hybrid genetic algorithm, a memetic algorithm. The algorithm combines a genetic algorithm for global search with 2-opt local search for local improvement. The project is a recreation of the previous implementation in `res/previous_implementation/`. The goal is the same behavior with better C++ practices. However, because this project is a full rebuild, you should only reference the previous implementation when tracking improvements. Otherwise, focus on the project goal as if it were a fresh slate.
-
-`res/previous_implementation/` is git-ignored, so it can be missing on a machine. If it is missing, use the summary below and tell the user.
-
-The previous implementation has five files:
-
-| File | Contents |
-| --- | --- |
-| `instance.h` / `instance.cpp` | `Instance` class. Parses a TSPLIB `.tsp` file, finds the known optimum, builds the distance matrix and the neighbor lists. |
-| `algorithm.h` / `algorithm.cpp` | Genetic algorithm parameters, the genetic operators, 2-opt local search, and the main loop. Returns a `RunResult`. |
-| `main.cpp` | Batch runner. Runs each listed instance a set number of times and writes each run to a file. |
+This project solves TSPLIB traveling salesman problem instances with a hybrid genetic algorithm, a memetic algorithm. The algorithm combines a genetic algorithm for global search with 2-opt local search for local improvement.
 
 ### Algorithm Pipeline
 
@@ -46,11 +36,11 @@ The previous implementation does these steps:
 2. Precompute data
 3. Create the population
 4. Run each generation
-   * Elitism
-   * Tournament selection
-   * Order crossover (OX)
-   * Swap mutation
-   * 2-opt local search
+    * Elitism
+    * Tournament selection
+    * Order crossover (OX)
+    * Swap mutation
+    * 2-opt local search
 5. Stop at the maximum generation count, at the stagnation limit, or at the known optimum
 6. Return elite fitness, elite tour, and history of each generation
 
@@ -64,11 +54,10 @@ The user has started the recreation. The user is not creating a batch runner lik
 
 | Path | Contents |
 | --- | --- |
-| `src/instance.cppm` | `instance` module (C++20 module, `import std;`). Reads the TSPLIB header and the node coordinates. |
 | `res/tsplib95_problems.tar.gz` | TSPLIB 95 instances. The `.tsp` files are in `tsp/` inside the archive. |
 | `res/optimal_tour_lengths.txt` | Known optimal tour length of each instance. |
 
-The user just finished building the instance file loader for reading TSPLIB headers and node coordinates.
+The user just finished building the instance file loader for reading TSPLIB headers and node coordinates and is now building the distance module for building and handling the distance matricies and calculations.
 
 ## Commands and Workflows
 
