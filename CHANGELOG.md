@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `instance` module, which loads and validates TSPLIB `EUC_2D` files.
 - The `distance` module, which gives a precomputed distance matrix and the length of a tour.
+- The `neighbors` module, which gives the nearest nodes of each node.
 
 ### Changed
 

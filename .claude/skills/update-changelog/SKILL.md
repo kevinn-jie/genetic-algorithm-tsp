@@ -1,11 +1,11 @@
 ---
 name: update-changelog
-description: Adds curated entries to the Unreleased section of a project's CHANGELOG.md in the Keep a Changelog format, from the git commits made since the last commit that changed the changelog. Confirms with the user which changes are notable, shows a draft, and edits the file only after the user approves. Use when the user asks to update, add to, or catch up the changelog, or to record recent changes in CHANGELOG.md, even if they do not name this skill.
+description: Adds curated entries to the Unreleased section of a project's CHANGELOG.md in the Keep a Changelog format, from the net code diff since the last commit that changed the changelog. Confirms with the user which changes are notable, shows a draft, and edits the file only after the user approves. Use when the user asks to update, add to, or catch up the changelog, or to record recent changes in CHANGELOG.md, even if they do not name this skill.
 ---
 
 # Update Changelog
 
-Add entries for new commits to `## [Unreleased]` in `CHANGELOG.md`. Follow Keep a Changelog 1.1.0 (https://keepachangelog.com/en/1.1.0/).
+Add entries for notable code changes to `## [Unreleased]` in `CHANGELOG.md`. Follow Keep a Changelog 1.1.0 (https://keepachangelog.com/en/1.1.0/).
 
 ## Scope
 
@@ -21,30 +21,29 @@ Add entries for new commits to `## [Unreleased]` in `CHANGELOG.md`. Follow Keep 
    * `CHANGELOG.md` is missing or empty.
    * It has no `## [Unreleased]` heading.
 
-## 2. Find the New Commits
+## 2. Read the Code Diff
 
-Run each command from the repository root, with `git -C <root>`. Use double quotes around format strings, because single quotes do not work in all shells.
+The source is the net diff, not the commits. Many commits are small or are only skeletons, so do not use commit messages to decide what changed.
 
-1. Find the start point: `git -C <root> log -1 --format=%H -- CHANGELOG.md`.
-   * If it gives a commit, the range is `<commit>..HEAD`. The changes in that commit are already in the changelog.
-   * If it gives nothing, no commit has changed the file. The range is all of the history, `HEAD`. Tell the user this. If the file has release sections, the commits up to the newest release are probably recorded. Find the newest release date or its git tag, read the later commits in detail, and tell the user the cut-off that you used.
-2. List the commits and their changed files in one call: `git -C <root> log --reverse --no-merges --stat --format="=== %h %s%n%b" <range>`.
-3. If a subject does not tell what changed, or can be larger or smaller than the change, read the diff: `git -C <root> show <hash> -- <path>`. For a large commit, read the `--stat` and the files that it changed most. To see a file at a commit, use `git -C <root> show <hash>:<path>`.
-4. If there are no new commits, tell the user and stop.
+Run each command from the repository root, with `git -C <root>`. Use double quotes, because single quotes do not work in all shells.
 
-Do not read uncommitted changes. Only commits go into the changelog.
+1. Find the start point: `git -C <root> log -1 --format=%H -- CHANGELOG.md`. The changelog already records the changes up to that commit.
+   * If it gives nothing, use the tag or the last commit of the newest release in the file. Tell the user the start point that you used.
+2. List the changed files, without the documentation: `git -C <root> diff --stat -M <start> HEAD -- . ":(exclude)*.md" ":(exclude).claude"`.
+3. Read the diff of the files in that list: `git -C <root> diff -M <start> HEAD -- <path>`. For a large data file, the list is sufficient.
+4. If the list is empty, tell the user that no entry is necessary and stop.
+
+Do not read uncommitted changes. Only committed changes go into the changelog.
 
 ## 3. Select and Group the Changes
 
 Write for the humans who use or contribute to the project. A commit log is not a changelog.
 
 1. Keep a change only if a user or contributor must know about it. Examples: a new feature, a changed behavior, a removed file or option, a fixed bug, a security fix, a deprecation, a breaking change.
-2. Drop noise: merge commits, formatting, whitespace, comments, typo fixes, and changes to internal notes, unless they change what a user sees. Internal notes include agent instruction files (for example `CLAUDE.md` and `AGENTS.md`), plan files, and to-do lists.
-3. Look at each change in a commit separately. One commit can have a notable change and noise.
-4. Record only the net result of the range. Drop a change that a later commit in the range reverts. If a commit removes something and a later commit adds it again, record only the difference.
-5. Merge related commits into one entry. Make each entry one rule, feature, or fix that a reader can understand alone.
-6. Drop a change that `CHANGELOG.md` already records, in `Unreleased` or in a release section. Compare the meaning, not the words. This is important when the range is all of the history.
-7. Put each entry under one type. Use only these six types:
+2. Drop noise: formatting, bracket style, whitespace, comments, typo fixes, skeleton code that does nothing yet, and all documentation, plans, and agent files.
+3. Merge related changes into one entry. A new module, tool, or feature gets one entry, not one for each of its functions, rules, or checks.
+4. Drop a change that `CHANGELOG.md` already records, in `Unreleased` or in a release section. Compare the meaning, not the words.
+5. Put each entry under one type. Use only these six types:
 
 | Type | Use for |
 | --- | --- |
@@ -55,45 +54,52 @@ Write for the humans who use or contribute to the project. A commit log is not a
 | `Fixed` | Bug fixes. |
 | `Security` | Fixes for vulnerabilities. |
 
-Do not sort by the commit type alone. For example, a `refactor` commit can change behavior (`Changed`), and a `chore` commit can remove a file that users need (`Removed`). A fix to a feature that is also in `Unreleased` is not a separate `Fixed` entry: the feature was not released with the bug.
+A fix to a feature that is also in `Unreleased` is not a separate `Fixed` entry: the feature was not released with the bug.
 
-Always record removals and breaking changes, also of features from an earlier release. Put them under `Removed` or `Changed`, and say what a user must do differently.
+Always record removals and breaking changes, also of features from an earlier release. Put them under `Removed` or `Changed`. Say what a user must do differently only if the entry does not make it clear.
 
 ## 4. Confirm the Scope
 
-Some commits are small or done on impulse. Examples: edits to agent instructions such as `CLAUDE.md`, a few deleted lines, style changes. Do not decide alone if they are notable. Confirm the scope with the user before you write entries.
+Confirm the scope with the user before you write entries. Do not ask about noise.
 
 1. Sort each change from step 3 into one of three groups:
    * **Keep**: clearly notable.
-   * **Uncertain**: possibly notable, or a commit subject that is larger or smaller than its diff.
+   * **Uncertain**: possibly notable.
    * **Drop**: noise, or already in `CHANGELOG.md`.
-2. Show the three groups. For each change, give the commits, a one-line summary from the diff, and the proposed type.
+2. Show the keep and uncertain groups, with one short line for each change: the summary and the proposed type. Do not list the drop group.
 3. Use `AskUserQuestion` if it is available:
    * Ask about each uncertain change: keep it, merge it into another entry, or drop it.
-   * Ask if the keep and drop groups are correct.
+   * Ask if the keep group is correct.
 4. Use the answers. If an answer changes the scope, show the groups again. Continue only when the user agrees with the scope.
 5. If the agreed scope is empty, tell the user that no entry is necessary and stop.
 
-If the range has many commits, group related changes first, so the user answers about changes, not single commits.
-
 ## 5. Write the Entries
 
-Write in ASD-STE100 Simplified Technical English:
+Keep entries short. A reader must be able to scan the full section in a few seconds.
 
-* Write one change in each entry. Start each entry with `- `.
-* Use short sentences: no more than 20 words.
-* Use the active voice and the simple present or past tense. Use approved, common words, and give each word one meaning.
-* Write about the result for the user, not the work that you did. Write "The loader rejects files with ...", not "Refactored the loader".
-* If the project is a library or is not yet runnable, the user is a developer who calls the code. Name the modules, classes, and functions.
-* Put names of files, functions, options, and keywords in backticks.
-* Do not add commit hashes, authors, or dates to the entries.
+* Write one line for each entry, and start it with `- `. Use one sentence or a noun phrase, with no more than 20 words. Add a second sentence only if the reader needs it to act.
+* Say what changed for the user. Do not give reasons, internal details, error cases, or lists of functions.
+* For a new module, give its name and its purpose. For a renamed or moved file, give the new and the old path.
+* Use ASD-STE100: active voice, simple tenses, and common words.
+* Put names of files, modules, options, and keywords in backticks.
+* Do not add commit hashes, authors, or dates.
+
+Example:
+
+```markdown
+Too long:
+- The `distance` module. `DistanceMatrix` calculates all distances one time and stores them in one vector.
+- `compute_tour_length` adds the edges of a tour, with the closing edge, and asserts that the tour is not empty.
+
+Correct:
+- The `distance` module, which gives a precomputed distance matrix and the length of a tour.
+```
 
 ## 6. Show the Draft
 
-Write entries only for the changes in the scope from step 4. Show the draft before you edit the file:
+Write entries only for the changes in the scope from step 4. Before you show the draft, remove each word, entry, or detail that the reader does not need.
 
-* The range that you read, and the number of commits.
-* The entries, under their type headings, in the order of the table in step 3.
+Show only the entries, under their type headings, in the order of the table in step 3.
 
 Ask the user to approve or change the wording. Use `AskUserQuestion` if it is available. Do not edit the file until the user approves. If the user asks for changes, show the new draft.
 
@@ -106,8 +112,7 @@ Ask the user to approve or change the wording. Use `AskUserQuestion` if it is av
 
 ## 8. Report
 
-Give a short summary:
+Use no more than three short lines:
 
-* The number of entries that you added, for each type.
-* The commits that you dropped.
-* That the start point moves only when the user commits `CHANGELOG.md`. Until then, the skill reads the same commits again and step 3.6 drops the duplicates.
+* The number of entries that you added.
+* That the user must commit `CHANGELOG.md`, or the skill reads the same diff again.

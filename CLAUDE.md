@@ -50,13 +50,13 @@ You will adhere to the user's sole sources of truth for good C++ practices, rare
 
 ### Current State
 
-The user finished the `instance` module and the `distance` module. The user now builds the `neighbors` module, which stores the nearest nodes of each node as candidate moves for 2-opt.
+The user finished the `instance`, `distance`, and `neighbors` modules. The user now does the next step of the pipeline: create the population.
 
 | Module | File | Status |
 | --- | --- | --- |
 | `instance` | `src/instance.cppm` | Done, but it does not yet reject coordinates that make a distance too large for `int` |
 | `distance` | `src/distance.cppm` | Done |
-| `neighbors` | `src/neighbors.cppm` | In planning |
+| `neighbors` | `src/neighbors.cppm` | Done |
 
 ## Commands and Workflows
 
