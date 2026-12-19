@@ -18,7 +18,7 @@ struct Specification {
     std::string edge_weight_type;
 };
 
-// NOTE: std::string_view for function read-only
+// NOTE: std::string_view prevents copy of argument
 std::string trim_whitespace(std::string_view substring) {
     auto const first_character_index{substring.find_first_not_of(" \t\r")};
     if (first_character_index == std::string::npos) {
@@ -47,20 +47,17 @@ Specification read_specification(std::istream& file) {
 
     std::string line;
     while (std::getline(file, line)) {
-        // NOTE: fixed edges will not be acceptable
         if (line.starts_with("FIXED_EDGES_SECTION")) {
             // TODO: main adds "error: " and file path
             throw std::runtime_error{"FIXED_EDGES_SECTION is not supported in "};
         }
 
         if (line.starts_with("NODE_COORD_SECTION")) {
-            // NOTE: dimensions must be defined
             if (specification.dimension == 0) {
                 // TODO: main adds "error: " and file path
                 throw std::runtime_error{"cannot find DIMENSION in "};
             }
 
-            // NOTE: edge weight type must be known
             if (specification.edge_weight_type.empty()) {
                 throw std::runtime_error{"cannot find EDGE_WEIGHT_TYPE in "};
             }
@@ -73,13 +70,13 @@ Specification read_specification(std::istream& file) {
             continue;
         }
 
-        // NOTE: TSPLIB95 calls key-value pairs keyword-data
+        // NOTE: TSPLIB95 uses names "keyword" and "data"
         std::string const keyword{trim_whitespace(line.substr(0, colon_index))};
         std::string const data{trim_whitespace(line.substr(colon_index + 1))};
         if (keyword == "DIMENSION") {
             specification.dimension = read_dimension(data);
         } else if (keyword == "EDGE_WEIGHT_TYPE") {
-            // NOTE: only Euclidean 2D edges are acceptable
+            // NOTE: Distance module calculates only EUC_2D distances
             if (data != "EUC_2D") {
                 // TODO: main adds "error: " and file path
                 throw std::runtime_error{"EDGE_WEIGHT_TYPE " + data + " is not supported in "};
@@ -124,10 +121,9 @@ export InstanceFile read_instance_file(std::filesystem::path const& file_path) {
         throw std::runtime_error{"cannot open "};
     }
 
-    // NOTE: split into helpers (one function, one responsibility)
     Specification const specification{read_specification(file)};
     std::vector<Node> node_vector{read_node_vector(file, specification.dimension)};
 
-    // NOTE: NAME is inconsistent sometimes, so use file stem
+    // NOTE: NAME field is not always consistent, so use file stem
     return InstanceFile{file_path.stem().string(), std::move(node_vector)};
 }
