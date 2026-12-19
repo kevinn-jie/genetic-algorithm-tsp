@@ -50,7 +50,7 @@ You will adhere to the user's sole sources of truth for good C++ practices, rare
 
 ### Current State
 
-The user finished the `instance`, `distance`, `neighbors`, and `population` modules. The next step of the pipeline is to run each generation.
+The user finished the `instance`, `distance`, `neighbors`, `population`, and `two_opt` modules. The next step of the pipeline is to run each generation.
 
 | Module | File | Status |
 | --- | --- | --- |
@@ -58,6 +58,7 @@ The user finished the `instance`, `distance`, `neighbors`, and `population` modu
 | `distance` | `src/distance.cppm` | Done |
 | `neighbors` | `src/neighbors.cppm` | Done |
 | `population` | `src/population.cppm` | Done |
+| `two_opt` | `src/two_opt.cppm` | Done |
 
 ## Commands and Workflows
 
