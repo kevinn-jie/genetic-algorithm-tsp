@@ -9,16 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The `instance` module. Its `read_instance_file` function reads the nodes of a TSPLIB `.tsp` file.
-- `read_instance_file` uses the file name as the instance name, because the `NAME` keyword is not always correct.
-- `read_instance_file` accepts only the `EUC_2D` edge weight type.
-- `read_instance_file` rejects a file that has a `FIXED_EDGES_SECTION`.
-- `read_instance_file` rejects a file with a missing or incorrect `DIMENSION`, or a missing `EDGE_WEIGHT_TYPE` or `NODE_COORD_SECTION`.
-- `read_instance_file` rejects a file if the node IDs are not in sequence from 1.
-- `read_instance_file` rejects a file if the node count is not equal to `DIMENSION`.
-- The `distance` module. Its `DistanceMatrix` class calculates the distance between each pair of nodes one time.
-- `DistanceMatrix` rounds each distance to the nearest integer, as the TSPLIB `nint` function does.
-- `compute_tour_length` gives the length of a closed tour, including the edge from the last node to the first node.
+- The `instance` module, which loads and validates TSPLIB `EUC_2D` files.
+- The `distance` module, which gives a precomputed distance matrix and the length of a tour.
 
 ### Changed
 
