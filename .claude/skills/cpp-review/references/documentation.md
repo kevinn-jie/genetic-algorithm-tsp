@@ -18,7 +18,7 @@ Then read the full page. Use the PDF page number for `-f` and `-l`:
 pdftotext -layout -f 32 -l 32 .claude/used_documentation/a_tour_of_cpp_3rd_edition.pdf -
 ```
 
-Extracted text can lose symbols in formulas. Use the `Read` tool with `pages` to see a formula as it is printed.
+Extracted text can lose symbols in formulas. Use the `Read` tool with `pages` to see a formula as it is printed. This needs `pdftoppm` from Poppler. If `Read` reports that `pdftoppm` is not installed, tell the user, and do not cite a formula or a scanned page that you could not see.
 
 ## Cite a Document
 
@@ -27,8 +27,8 @@ Extracted text can lose symbols in formulas. Use the `Read` tool with `pages` to
 | *A Tour of C++* | Section, and advice number in brackets | PDF page - 13 |
 | *C++ Software Design* | Guideline number | PDF page, written as `PDF p.` (the file has no printed page numbers) |
 | *Beautiful C++* | Chapter and Core Guideline ID | Chapter start page from the table below |
-| *Adaptation in Natural and Artificial Systems* | Chapter or section | Printed page on the page (the offset changes in the file) |
-| *Genetic Algorithms in Search, Optimization, and Machine Learning* | Chapter | Printed page on the page (scanned file, see below) |
+| *Adaptation in Natural and Artificial Systems* | Chapter or section | PDF page minus the chapter offset (see its outline below) |
+| *Genetic Algorithms in Search, Optimization, and Machine Learning* | Chapter | PDF page - 18 |
 | *Genetic Algorithms for the Travelling Salesman Problem* | Section | PDF page + 128 |
 | *An Analysis of Several Heuristics for the Traveling Salesman Problem* | Section or theorem | PDF page + 562 |
 | *An Effective Implementation of the Lin-Kernighan Traveling Salesman Heuristic* | Section | PDF page |
@@ -36,6 +36,7 @@ Extracted text can lose symbols in formulas. Use the `Read` tool with `pages` to
 | *The Traveling Salesman Problem: A Computational Study* | Section | PDF page - 13 |
 | *Introduction to Algorithms* | Section | PDF page - 21 |
 | C++ Core Guidelines (online) | Rule ID | None |
+| Keep a Changelog (online) | Version and section title | None |
 
 ## A Tour of C++
 
@@ -101,20 +102,193 @@ There is no local copy. The contents below come from the [publisher's page](http
 
 ## Mathematics References
 
-Use these documents to check the algorithm and its mathematics.
+Use these documents to check the algorithm and its mathematics. Start with the topic table, then go to the outline of the document. Page numbers are printed pages, unless they start with `PDF p.`.
 
-| Document | Use it for |
+| Topic | Read first | Then |
+| --- | --- | --- |
+| Tour representation | Larrañaga, 4.3 | Goldberg, p. 170 |
+| Order crossover (OX, also OX1) | Larrañaga, 4.3.3 | Goldberg, p. 174 |
+| Swap mutation (exchange mutation, EM) | Larrañaga, 4.3.13 | Larrañaga, 6.2 (results) |
+| Elitism | Goldberg, p. 115 | None |
+| Tournament selection | Goldberg, p. 121 | None |
+| Population size, crossover and mutation rates | Goldberg, p. 111 | Holland, 6.4 (mutation) |
+| Hybrid of genetic algorithm and local search | Larrañaga, 5 | Goldberg, p. 202; Applegate, p. 536 |
+| 2-opt move | Applegate, p. 104 and p. 426 | Helsgaun, 2.3.2 and 5.2 |
+| Neighbor lists (candidate sets) | Applegate, p. 451 | Helsgaun, 3.2 (rule 5) and 4.1 |
+| Don't-look bits | Helsgaun, 5.4 | Applegate, p. 434 |
+| `EUC_2D` distance | Applegate, p. 494 | Helsgaun, p. 50 |
+| Distance matrix and distance cost | Helsgaun, 5.3 | Cormen, 22.1 (adjacency matrix) |
+| Construction heuristics and their bounds | Rosenkrantz, 2 to 6 | Cormen, 35.2 |
+| Random permutation (shuffle) | Cormen, 5.3 | None |
+| Selection of the k smallest items | Cormen, 9.2 | Cormen, 6.5 (heap) |
+| Optimal lengths and exact run times | Helsgaun, 6.1 | Applegate, 16.3; Hoos |
+
+Applegate, 16.2 (p. 494) defines the `EUC_2D` distance: the Euclidean distance, rounded to the nearest integer. Helsgaun (p. 50) adds that `EUC_2D` and `CEIL_2D` round differently. For ties and data types, use the TSPLIB 95 documentation.
+
+### Adaptation in Natural and Artificial Systems
+
+Holland, 1992 edition, MIT Press. File: `adaptation_in_natural_and_artificial_systems.pdf`. This is the base theory of genetic algorithms, for strings of attributes and not for tours.
+
+| Chapter | Printed page | Printed page = PDF page - | Content |
+| --- | --- | --- | --- |
+| 1 | 1 | 10 | The general setting |
+| 2 | 20 | 12 | A formal framework |
+| 3 | 32 | 14 | Illustrations: genetics, economics, games, search, control |
+| 4 | 66 | 16 | Schemata |
+| 5 | 75 | 18 | The optimal allocation of trials |
+| 6 | 89 | 20 | Reproductive plans (6.1), crossing-over (6.2), inversion (6.3), mutation (6.4) |
+| 7 | 121 | 22 | The robustness of genetic plans |
+| 8 | 141 | 24 | Adaptation of codings and representations |
+| 9 | 159 | 26 | An overview |
+| 10 | 171 | 28 | Interim and prospectus |
+
+- The schema theorem is Theorem 6.2.3 (p. 102). Corollary 6.4.1 (p. 111) adds mutation.
+- Selection is in proportion to performance. For elitism and tournament selection, use Goldberg.
+- The text layer is a poor scan: it joins words and breaks formulas. Search for one short word, such as `LEMMA` or `rossover`, not for a phrase. No match does not prove that the topic is absent.
+- The glossary (p. 199) comes after the bibliography (p. 203) in the file.
+
+### Genetic Algorithms in Search, Optimization, and Machine Learning
+
+Goldberg, 1989, Addison-Wesley. File: `genetic_algorithms_in_search_optimization_and_machine_learning.pdf`. This is the practical textbook. Its code is Pascal and most of its examples use binary strings. Sections have titles but no numbers, so cite the chapter and the page.
+
+| Chapter | Printed page | Use it for |
+| --- | --- | --- |
+| 1 | 1 | The simple genetic algorithm (p. 10), and a simulation by hand (p. 15) |
+| 2 | 27 | The fundamental theorem (schema theorem, p. 28), and building blocks (p. 41) |
+| 3 | 59 | Implementation (p. 60), mapping a cost to a fitness (p. 75), and fitness scaling (p. 76) |
+| 4 | 89 | De Jong's parameter studies (p. 106), elitism (p. 115), and selection schemes (p. 121) |
+| 5 | 147 | Reordering operators (p. 166): PMX, OX, and CX (p. 170 to 175); hybrid schemes (p. 202); parallel processors (p. 208) |
+| 6, 7 | 217, 261 | Machine learning with classifier systems. Not used in this project |
+| A | 313 | Combinatorics and probability |
+| C | 343 | The full simple genetic algorithm in Pascal |
+
+- The PDF is a scan with no text layer, so `pdftotext` returns nothing and a search always fails. Find the page in this table, then see it as an image (see "Search a PDF").
+- The tournament on p. 121 is the *stochastic tournament*: roulette wheel selection draws each pair. It is not the usual tournament that draws candidates uniformly.
+- De Jong found that elitism improved performance on unimodal functions and degraded it on the multimodal function F5 (p. 115).
+
+### Genetic Algorithms for the Travelling Salesman Problem
+
+Larrañaga et al., 1999, *Artificial Intelligence Review* 13, p. 129 to 170. File: `genetic_algorithms_for_the_travelling_salesman_problem_a_review_of_representations_and_operators.pdf`. This is the main source for crossover and mutation on tours.
+
+| Section | Printed page | Content |
+| --- | --- | --- |
+| 2 | 130 | Genetic algorithms |
+| 4.1 | 134 | Table 1 (p. 135): all representations and operators |
+| 4.3 | 137 | Path representation, which this project uses |
+| 4.3.1 to 4.3.11 | 138 to 147 | Crossover: PMX (4.3.1), CX (4.3.2), OX1 (4.3.3, p. 140), OX2 (4.3.4), POS (4.3.5), ER (4.3.7), and others |
+| 4.3.12 to 4.3.17 | 148 to 151 | Mutation: DM, EM (4.3.13, p. 149), ISM, SIM, IVM, SM |
+| 4.2, 4.4 to 4.6 | 136, 152 to 155 | Binary, adjacency, ordinal, and matrix representations |
+| 5 | 160 | Hybridization with local search, with the steps of the algorithm (p. 161) |
+| 6 | 161 | Experiments with the path representation, and their conclusions (6.3, p. 164) |
+
+- Exchange mutation (EM) is another name for swap mutation (p. 149).
+- In the experiments, the crossovers ER, OX1, POS, and OX2 and the mutations DM, IVM, and ISM gave the best results (p. 165). EM is not in that group. The authors warn that three test files do not permit a general conclusion (p. 164).
+
+### An Analysis of Several Heuristics for the Traveling Salesman Problem
+
+Rosenkrantz, Stearns, Lewis, 1977, *SIAM Journal on Computing* 6(3), p. 563 to 581. File: `an_analysis_of_several _heuristics_for_the_traveling_salesman_problem.pdf` (the name has a space before `_heuristics`, so use quotation marks).
+
+| Section | Printed page | Content |
+| --- | --- | --- |
+| 1 | 563 | Definitions, with the triangle inequality as a condition |
+| 2 | 564 | Nearest neighbor: the ratio to the optimum has a logarithmic upper bound |
+| 3 | 570 | Insertion methods: logarithmic upper bound (Theorem 3, p. 571) |
+| 4 | 572 | Nearest and cheapest insertion: at most 2 times the optimum (Theorem 4, p. 573) |
+| 6 | 577 | Other methods, such as nearest addition and nearest merger |
+| 7 | 579 | k-optimality: a k-optimal tour can be almost 2 times the optimum (Theorem 6) |
+
+- The bounds need the triangle inequality. Rounded distances can break it: 1.4 + 1.4 = 2.8 rounds to 1 + 1 < 3. Do not apply a bound to `EUC_2D` instances as an exact guarantee.
+- The bounds are for the worst case. They do not predict typical results.
+
+### An Effective Implementation of the Lin-Kernighan Traveling Salesman Heuristic
+
+Helsgaun. File: `an_effective_implementation_of_the_lin-kernighan_traveling_salesman_heuristic.pdf`. This is the main source for the implementation of local search.
+
+| Section | Page | Content |
+| --- | --- | --- |
+| 2.3.2 | 6 | Approximate algorithms, and the 2-opt move (Figure 2.1, p. 7) |
+| 3.1 | 8 | The basic Lin-Kernighan algorithm |
+| 3.2 | 15 | Refinements. Rule 5 limits the search to the five nearest neighbors |
+| 4.1 | 17 | Candidate sets: why nearest neighbors can miss optimal edges, and the alpha-nearness measure |
+| 4.4 | 30 | Initial tours |
+| 5.2 | 41 | Tour representation, and code for a 2-opt move (p. 43) |
+| 5.3 | 45 | Distance matrix or computed distances, and cheap lower bounds |
+| 5.4 | 46 | Reduction of checkout time, and don't-look bits |
+| 6.1 | 49 | Results for symmetric TSPLIB instances, with optimal lengths |
+
+- `pdftotext` drops Greek letters, such as the alpha in "alpha-nearest", and mixes the rows of some tables in 6.1 (for example p. 52). See the page as an image before you cite a number.
+
+### On the Empirical Time Complexity of Finding Optimal Solutions vs. Proving Optimality
+
+Hoos, Stützle, 2014, *Optimization Letters*. File: `on_the_empirical_time_complexity_of_finding_optimasolutions_vs_proving_optimality_for_euclidean_tsp_instances.pdf` (the name has `optimasolutions`).
+
+| Section | PDF page | Content |
+| --- | --- | --- |
+| 2 | 2 | Concorde and the instance sets: random uniform, TSPLIB, National, VLSI |
+| 3 | 3 | Results: the fraction of the run time until Concorde finds an optimal tour |
+| 4 | 6 | Discussion |
+| 5 | 8 | Conclusions |
+
+- Main result: Concorde uses most of its run time to find the optimal tour, not to prove it. The median fraction is 0.86 for the TSPLIB instances (abstract).
+- The paper is about an exact solver. Use it for context on benchmarks, not to critique a genetic algorithm or 2-opt code.
+
+### The Traveling Salesman Problem: A Computational Study
+
+Applegate, Bixby, Chvátal, Cook. File: `the_traveling_salesman_problem_a_computational_study.pdf`. Most of the book is about exact solution with cutting planes (chapters 5 to 14). This project uses the parts below.
+
+| Section | Printed page | Content |
+| --- | --- | --- |
+| 1.5 | 40 | Heuristic search: local search, simulated annealing, genetic algorithms (p. 42) |
+| 1.6 | 44 | Is the TSP hard? |
+| 4.4 | 103 | The Lin-Kernighan heuristic, with a worked 2-opt example (p. 104) |
+| 15.1 | 425 | 2-opt, 3-opt, and k-optimal tours (p. 426), Lin-Kernighan, and marked vertices (p. 434) |
+| 15.2 | 436 | Flipper routines: data structures that reverse a part of a tour |
+| 15.3 | 449 | Engineering Lin-Kernighan: neighbor sets (p. 451), with a comparison of 5, 10, and 20 nearest and other graphs (Table 15.13, p. 452) |
+| 15.4 | 458 | Chained Lin-Kernighan on TSPLIB instances |
+| 15.5 | 466 | Helsgaun's LKH algorithm |
+| 15.6 | 469 | Tour merging |
+| 16.1 | 489 | The Concorde code |
+| 16.2 | 493 | Random Euclidean instances, with the `EUC_2D` distance (p. 494) |
+| 16.3 | 500 | Results for TSPLIB |
+| 17.2 | 534 | Tour heuristics, with a hybrid genetic algorithm (p. 536) |
+
+- The k-nearest graph can cause problems when the nodes are in clusters. The quadrant and Delaunay graphs are alternatives (p. 451 to 452).
+- Table 15.13 is for Chained Lin-Kernighan on one instance, `usa13509`. Do not use it as proof of the best k for 2-opt.
+
+### Introduction to Algorithms
+
+Cormen et al., 3rd Edition, 2009, MIT Press. File: `introduction_to_algorithms.pdf`. Use it for complexity, data structures, and standard algorithms. It has no genetic algorithms or 2-opt chapter.
+
+| Section | Printed page | Content |
+| --- | --- | --- |
+| 3.1 | 43 | Asymptotic notation |
+| 5.3 | 122 | Randomized algorithms. `RANDOMIZE-IN-PLACE` (p. 126) gives a uniform random permutation |
+| 6.5 | 162 | Priority queues |
+| 7 | 170 | Quicksort |
+| 9.2 | 215 | Selection in expected linear time |
+| 22.1 | 589 | Adjacency lists and adjacency matrices |
+| 27 | 772 | Multithreaded algorithms |
+| 34.5.4 | 1096 | The TSP is NP-complete |
+| 35.2 | 1111 | TSP approximation: at most 2 times the optimum with the triangle inequality (35.2.1) |
+
+- Pseudocode arrays start at index 1. C++ containers start at index 0.
+
+## Keep a Changelog
+
+[The repository](https://github.com/olivierlacan/keep-a-changelog) holds the source of [keepachangelog.com](https://keepachangelog.com/). It is online only and it is not a C++ source. Use it for `CHANGELOG.md`, not to critique C++ code. To change `CHANGELOG.md`, use the `update-changelog` skill.
+
+| Source | Content |
 | --- | --- |
-| *Adaptation in Natural and Artificial Systems* (Holland, 1992) | Genetic algorithm theory: schemata and the schema theorem. |
-| *Genetic Algorithms in Search, Optimization, and Machine Learning* (Goldberg) | Genetic algorithm basics: selection, crossover, mutation, and parameters. |
-| *Genetic Algorithms for the Travelling Salesman Problem* (Larrañaga et al., 1999) | Tour representations, crossover operators (order crossover OX1 in 4.3.3), and mutation operators (exchange mutation). |
-| *An Analysis of Several Heuristics for the Traveling Salesman Problem* (Rosenkrantz, Stearns, Lewis) | Construction heuristics (nearest neighbor, insertion) and their worst-case bounds. |
-| *An Effective Implementation of the Lin-Kernighan Traveling Salesman Heuristic* (Helsgaun) | 2-opt moves (section 2), Lin-Kernighan, and candidate sets. |
-| *On the Empirical Time Complexity of Finding Optimal Solutions vs. Proving Optimality* (Hoos, Stützle, 2014) | Run time of the exact solver Concorde on Euclidean instances. |
-| *The Traveling Salesman Problem: A Computational Study* (Applegate et al.) | Tour finding and Lin-Kernighan (chapter 15), Concorde and TSPLIB results (chapter 16). |
-| *Introduction to Algorithms* (Cormen et al., 3rd Edition) | Complexity analysis, data structures, and the approximation of the TSP (35.2). |
+| [Specification 1.1.0](https://keepachangelog.com/en/1.1.0/) | The version that this project's `CHANGELOG.md` follows |
+| [Specification 2.0.0](https://keepachangelog.com/en/2.0.0/) | The newest version (2026-06-07) |
+| [The repository's `CHANGELOG.md`](https://github.com/olivierlacan/keep-a-changelog/blob/main/CHANGELOG.md) | The file that `CLAUDE.md` links. It is an example of the format and the history of the specification, not the rules |
 
-### Special Cases
+Rules that are the same in the two versions:
 
-- ***Genetic Algorithms in Search, Optimization, and Machine Learning*:** The PDF is a scan with no text layer, so `pdftotext` returns nothing. Use the `Read` tool with `pages` to see the pages. Its offset between PDF page and printed page is not confirmed.
-- ***Adaptation in Natural and Artificial Systems*:** The file is an excerpt with added pages, so the offset changes (for example PDF page 120 is printed page 100, and PDF page 200 is printed page 172). Always read the printed page number from the page header.
+- Write for humans. Do not copy the commit log.
+- Give each version an entry, with the latest version first and a date as `YYYY-MM-DD`.
+- Keep an `Unreleased` section at the top.
+- Group changes under six types: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+- Mark a withdrawn release with `[YANKED]`.
+
+Version 2.0.0 keeps the format and changes the guidance. It recommends an order by urgency (`Security`, `Removed`, `Changed`, `Deprecated`, `Fixed`, `Added`) and a `**Breaking:**` marker. Do not report the older order as an error, because this project follows 1.1.0.

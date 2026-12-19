@@ -4,11 +4,11 @@
 
 **Last update:** 2026-12-18
 
-**Now:** The plan is ready. The user writes step 1.
+**Now:** Claude wrote step 1 at the user's request. The user reviews it.
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 1 | `NeighborLists` class, data members, and constructor | Not started |
+| 1 | `NeighborLists` class, data members, and constructor | In review |
 | 2 | `operator[]` and `get_neighbor_count()` | Not started |
 | 3 | Verification | Not started |
 | 4 | `cpp-review` | Not started |
@@ -32,6 +32,7 @@ Status values: Not started, In progress, In review, Done. A step is Done only af
 | Count too large | Reduce to n - 1 | Small instances work with the default. |
 | Access | `neighbor_lists[node]` gives a `std::span<int const>` | 2-opt can use a range-for loop and stop early. A span does not own the data [Tour §15.2.2]. |
 | Class name | `NeighborLists` | One list for each node. |
+| Type of `dimension` | `std::size_t` | Same type as `DistanceMatrix::get_dimension()`, so there is no narrowing. |
 | Tests | Temporary programs outside the repository | No test file is added. |
 
 ## Interface
@@ -52,7 +53,7 @@ public:
     int get_neighbor_count() const noexcept;
 
 private:
-    int dimension;
+    std::size_t dimension;
     int neighbor_count;
     std::vector<int> neighbor_vector;
 };
@@ -65,7 +66,7 @@ The file also needs the same global module fragment as `src/distance.cppm`, beca
 * **Invariant:** `neighbor_vector.size() == dimension * neighbor_count`. The list of node `a` starts at `a * neighbor_count`.
 * **Order:** each list is sorted by distance, then by node index. A node is never in its own list.
 * **Count:** `get_neighbor_count()` gives the count after the reduction, not the requested count.
-* **Preconditions, checked with `assert`:** `requested_count` is more than 0. `node` is from 0 to `dimension - 1`.
+* **Preconditions, checked with `assert`:** The matrix is not empty. `requested_count` is more than 0. `node` is from 0 to `dimension - 1`.
 * **Errors:** the constructor can throw `std::bad_alloc`, so it is not `noexcept`.
 * **Lifetime:** a span is valid only while its `NeighborLists` object exists.
 
