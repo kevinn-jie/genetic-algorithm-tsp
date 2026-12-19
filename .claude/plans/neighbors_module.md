@@ -2,14 +2,14 @@
 
 ## Status
 
-**Last update:** 2026-12-18
+**Last update:** 2026-12-19
 
-**Now:** Claude wrote step 1 at the user's request. The user reviews it.
+**Now:** Claude wrote step 2 at the user's request. The user reviews it.
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 1 | `NeighborLists` class, data members, and constructor | In review |
-| 2 | `operator[]` and `get_neighbor_count()` | Not started |
+| 1 | `NeighborLists` class, data members, and constructor | Done |
+| 2 | `operator[]` and `get_neighbor_count()` | In review |
 | 3 | Verification | Not started |
 | 4 | `cpp-review` | Not started |
 
