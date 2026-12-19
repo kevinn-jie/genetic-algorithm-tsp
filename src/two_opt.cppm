@@ -4,17 +4,18 @@ import std;
 import distance;
 import neighbors;
 
+// NOTE: Marks node that has no position yet
+constexpr int no_position{-1};
+
 // NOTE: Invariant is position_vector[tour[position]] == position
 class IndexedTour
 {
 public:
-    // TODO: give -1 a name, for example constexpr int no_position{-1} (two lines must agree on this value)
-    //       See: C++ Core Guidelines, ES.45
     explicit IndexedTour(std::vector<int> tour_, std::size_t dimension)
     : tour{std::move(tour_)}
 
     // NOTE: Parentheses set size; braces make list with two elements
-    , position_vector(dimension, -1)
+    , position_vector(dimension, no_position)
     {
         if (tour.size() != dimension)
         {
@@ -28,8 +29,8 @@ public:
         {
             int const node{get_node(position)};
 
-            // NOTE: Examine node before use as index; position of -1 means that node is new
-            if (node < 0 || node >= node_count || get_position(node) != -1)
+            // NOTE: Examine node before use as index; no_position means that node is new
+            if (node < 0 || node >= node_count || get_position(node) != no_position)
             {
                 // TODO: main adds "error: "
                 throw std::invalid_argument{"tour must have each node one time"};
@@ -80,11 +81,8 @@ public:
         }
     }
 
-    // TODO: add && after the parameter list (only a comment prevents use of the empty tour after this call)
-    //       With &&, caller writes std::move(indexed_tour).release_tour()
-    //       See: A Tour of C++, 4.3, p. 45; C++ Core Guidelines, I.5
     // NOTE: Moves tour out, so do not use object after this call
-    std::vector<int> release_tour() noexcept
+    std::vector<int> release_tour() && noexcept
     {
         return std::move(tour);
     }
@@ -234,11 +232,9 @@ void make_move(IndexedTour& tour, Move const& move)
     }
 }
 
-// TODO: add [[nodiscard]] (tour is a copy, so a call that ignores the result compiles and improves nothing)
-//       See: A Tour of C++, 7.3.3.3, p. 98
 // NOTE: neighbor_lists must come from same distance_matrix
 // NOTE: Neighbor lists and don't-look bits omit some moves, so result is not always 2-optimal
-export std::vector<int> apply_two_opt(std::vector<int> tour, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)
+export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)
 {
     // NOTE: Construct queue first because tour is empty after move
     WorkQueue work_queue{tour};
@@ -262,5 +258,5 @@ export std::vector<int> apply_two_opt(std::vector<int> tour, DistanceMatrix cons
         }
     }
 
-    return indexed_tour.release_tour();
+    return std::move(indexed_tour).release_tour();
 }
