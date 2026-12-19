@@ -16,8 +16,6 @@ int compute_distance(Node const& node1, Node const& node2) noexcept
 export class DistanceMatrix
 {
 public:
-
-    // NOTE: node_vector_ must not be empty
     explicit DistanceMatrix(std::span<Node const> node_vector_)
     : dimension{node_vector_.size()}
 
@@ -41,7 +39,7 @@ public:
         }
     }
 
-    // NOTE: Member functions in named module are not inline by default, and this is hot path
+    // NOTE: Member functions in named module not inline by default, and this is hot path
     inline int operator()(int node1, int node2) const
     {
         if (node1 < 0 || static_cast<std::size_t>(node1) >= dimension || node2 < 0 || static_cast<std::size_t>(node2) >= dimension)

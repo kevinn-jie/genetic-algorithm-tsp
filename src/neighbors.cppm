@@ -52,7 +52,7 @@ public:
         }
     }
 
-    // NOTE: Member functions in named module are not inline by default, and this is hot path
+    // NOTE: Member functions in named module not inline by default; this is hot path
     inline std::span<int const> operator[](int node) const
     {
         if (node < 0 || static_cast<std::size_t>(node) >= dimension)
