@@ -4,14 +4,14 @@
 
 **Last update:** 2026-12-19
 
-**Now:** The user accepted `Individual`. `make_random_individual` is written and in review. Next is `make_population`.
+**Now:** The module is complete.
 
 | Step | Work | Status |
 | --- | --- | --- |
 | 1 | `Individual` class | Done |
-| 2 | `make_random_individual` and `make_population` | In progress |
-| 3 | Verification | Not started |
-| 4 | `cpp-review` | Not started |
+| 2 | `make_random_individual` and `make_population` | Done |
+| 3 | Verification | Done |
+| 4 | `cpp-review` | Done |
 
 Status values: Not started, In progress, In review, Done. A step is Done only after the user accepts it.
 
@@ -34,6 +34,7 @@ The user confirmed these decisions on 2026-12-19.
 | Size | Parameter, default 200 | Version 1.0.0 used 200 random tours. |
 | `Individual` | `class`, not `struct` | The length must always agree with the tour. A type with an invariant must be a `class` [C.2]. |
 | Random generator | `std::mt19937&` from the caller | The caller seeds it one time, so a run can be repeated. |
+| Errors | Exceptions, not `assert` | `assert` does nothing in a build with `NDEBUG`. A constructor must establish the invariant, and throw if it cannot [E.5]. |
 | Same tour two times | Permitted | For 1 to 5 nodes, there are fewer than 200 different orders, so a check could not always succeed. |
 
 ## Interface
@@ -65,13 +66,11 @@ Individual make_random_individual(DistanceMatrix const& distance_matrix, std::mt
 export std::vector<Individual> make_population(DistanceMatrix const& distance_matrix, std::mt19937& generator, int population_size = default_population_size);
 ```
 
-The file also needs the same global module fragment as `src/distance.cppm`, because it uses `assert`.
-
 ## Specification
 
 * **Invariant:** `length` is the length of `tour`. There are no setters, so code that changes a tour must make a new `Individual`.
-* **Tour:** each tour has each node from 0 to `dimension - 1` one time.
-* **Preconditions, checked with `assert`:** the matrix is not empty, and `population_size` is more than 0.
+* **Tour:** each tour has each node from 0 to `dimension - 1` one time. The `Individual` constructor throws if this is not true.
+* **Precondition:** `population_size` is more than 0. If not, `make_population` throws `std::invalid_argument`. The `DistanceMatrix` constructor rejects an empty matrix.
 * **Repeatable:** the same seed gives the same population with the same standard library. A different standard library can give a different result, because the standard does not specify how shuffle works [cppreference].
 
 ## Steps
@@ -106,7 +105,8 @@ Use temporary programs outside the repository. No test file is added.
 | Two generators with the same seed | Equal populations |
 | Two generators with different seeds | Different populations |
 | Instances with 1, 2, and 3 nodes | No failure. The length for 1 node is 0. |
-| Empty matrix, or `population_size` of 0 or -1, in a debug build | `assert` stops the program |
+| Empty matrix, or `population_size` of 0 or -1 | `std::invalid_argument` |
+| `Individual` with a node two times, or a node that is missing | `std::invalid_argument` |
 | Compile with `-std=c++20 -fmodules -Wall -Wextra -Wconversion -Wshadow` | No warnings |
 
 Build `population` after `distance`, because it imports that module.
@@ -117,7 +117,7 @@ Use the `cpp-review` skill for `src/population.cppm`.
 
 ## Measurements
 
-Claude tested a sketch of this design in the scratchpad. It compiled with no warnings and passed the checks in step 3, except the `assert` checks, which were not run.
+Claude tested a sketch of this design in the scratchpad. It compiled with no warnings. The final module gave the same results and passed all checks in step 3.
 
 Best random tour of 200, with seed 42:
 
@@ -142,5 +142,6 @@ Random tours are 12 to 39 times longer than the optimal tour, so the algorithm n
 | Key | Source |
 | --- | --- |
 | [GA-TSP] | Larrañaga et al., *Genetic Algorithms for the Travelling Salesman Problem: A Review of Representations and Operators* (local PDF) |
+| [E.5] | [C++ Core Guidelines, E.5](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Re-invariant) |
 | [C.2] | [C++ Core Guidelines, C.2](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-struct) |
 | [cppreference] | [std::ranges::shuffle](https://en.cppreference.com/w/cpp/algorithm/ranges/shuffle), [std::random_shuffle, std::shuffle](https://en.cppreference.com/w/cpp/algorithm/random_shuffle), [std::ranges::iota](https://en.cppreference.com/w/cpp/algorithm/ranges/iota) |

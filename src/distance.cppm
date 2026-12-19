@@ -1,8 +1,3 @@
-// NOTE: `import std` does not export macros, so `assert` needs header
-module;
-
-#include <cassert>
-
 export module distance;
 
 import std;
@@ -21,12 +16,20 @@ int compute_distance(Node const& node1, Node const& node2) noexcept
 export class DistanceMatrix
 {
 public:
+
+    // NOTE: node_vector_ must not be empty
     explicit DistanceMatrix(std::span<Node const> node_vector_)
     : dimension{node_vector_.size()}
 
     // NOTE: Parentheses set size; braces make list with one element
     , distance_matrix(dimension * dimension)
     {
+        if (dimension == 0)
+        {
+            // TODO: main adds "error: "
+            throw std::invalid_argument{"distance matrix is empty"};
+        }
+
         for (std::size_t node1{0}; node1 < dimension; ++node1)
         {
             for (std::size_t node2{node1 + 1}; node2 < dimension; ++node2)
@@ -38,11 +41,14 @@ public:
         }
     }
 
-    int operator()(int node1, int node2) const noexcept
+    // NOTE: Member functions in named module are not inline by default, and this is hot path
+    inline int operator()(int node1, int node2) const
     {
-        // NOTE: Hot path, so use assert
-        assert(node1 >= 0 && static_cast<std::size_t>(node1) < dimension);
-        assert(node2 >= 0 && static_cast<std::size_t>(node2) < dimension);
+        if (node1 < 0 || static_cast<std::size_t>(node1) >= dimension || node2 < 0 || static_cast<std::size_t>(node2) >= dimension)
+        {
+            // TODO: main adds "error: "
+            throw std::out_of_range{"node is not in distance matrix"};
+        }
 
         // NOTE: Convert before multiplication because int product can overflow
         return distance_matrix[static_cast<std::size_t>(node1) * dimension + static_cast<std::size_t>(node2)];
@@ -58,10 +64,14 @@ private:
     std::vector<int> distance_matrix;
 };
 
-export long long compute_tour_length(std::span<int const> tour, DistanceMatrix const& distance_matrix) noexcept
+export long long compute_tour_length(std::span<int const> tour, DistanceMatrix const& distance_matrix)
 {
     // NOTE: back() and front() of empty span are undefined behavior
-    assert(!tour.empty());
+    if (tour.empty())
+    {
+        // TODO: main adds "error: "
+        throw std::invalid_argument{"tour is empty"};
+    }
 
     long long const closing_edge_length{distance_matrix(tour.back(), tour.front())};
 

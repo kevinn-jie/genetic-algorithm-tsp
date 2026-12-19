@@ -2,6 +2,12 @@ export module instance;
 
 import std;
 
+// NOTE: Distance matrix of 100,000 nodes already needs 40 GB
+constexpr std::size_t maximum_dimension{100'000};
+
+// NOTE: Keeps sum of two distances in range of int
+constexpr double maximum_coordinate{100'000'000.0};
+
 export struct Node
 {
     int number;
@@ -47,6 +53,12 @@ std::size_t read_dimension(std::string_view substring)
         throw std::runtime_error{"invalid DIMENSION in "};
     }
 
+    if (dimension > maximum_dimension)
+    {
+        // TODO: main adds "error: " and file path
+        throw std::runtime_error{"DIMENSION is more than " + std::to_string(maximum_dimension) + " in "};
+    }
+
     return dimension;
 }
 
@@ -72,6 +84,7 @@ Specification read_specification(std::istream& file) {
 
             if (specification.edge_weight_type.empty())
             {
+                // TODO: main adds "error: " and file path
                 throw std::runtime_error{"cannot find EDGE_WEIGHT_TYPE in "};
             }
 
@@ -89,7 +102,17 @@ Specification read_specification(std::istream& file) {
         std::string const keyword{trim_whitespace(line.substr(0, colon_index))};
         std::string const data{trim_whitespace(line.substr(colon_index + 1))};
 
-        if (keyword == "DIMENSION")
+        if (keyword == "TYPE")
+        {
+            // NOTE: Some TSPLIB files have comment after type
+            if (data != "TSP" && !data.starts_with("TSP "))
+            {
+                // TODO: main adds "error: " and file path
+                throw std::runtime_error{"TYPE " + data + " is not supported in "};
+            }
+        }
+
+        else if (keyword == "DIMENSION")
         {
             specification.dimension = read_dimension(data);
         }
@@ -115,16 +138,22 @@ std::vector<Node> read_node_vector(std::istream& file, std::size_t dimension)
 {
     std::vector<Node> node_vector;
     node_vector.reserve(dimension);
-    int node_number;
+    int node_number{};
     double node_x_coordinate{};
     double node_y_coordinate{};
 
-    while (file >> node_number >> node_x_coordinate >> node_y_coordinate)
+    while (node_vector.size() < dimension && file >> node_number >> node_x_coordinate >> node_y_coordinate)
     {
         if (std::cmp_not_equal(node_number, node_vector.size() + 1))
         {
             // TODO: main adds "error: " and file path
             throw std::runtime_error{"node " + std::to_string(node_number) + " is out of order in "};
+        }
+
+        if (std::abs(node_x_coordinate) > maximum_coordinate || std::abs(node_y_coordinate) > maximum_coordinate)
+        {
+            // TODO: main adds "error: " and file path
+            throw std::runtime_error{"coordinate of node " + std::to_string(node_number) + " is too large in "};
         }
 
         node_vector.push_back(Node{node_number, node_x_coordinate, node_y_coordinate});
@@ -134,6 +163,15 @@ std::vector<Node> read_node_vector(std::istream& file, std::size_t dimension)
     {
         // TODO: main adds "error: " and file path
         throw std::runtime_error{"node count differs from DIMENSION in "};
+    }
+
+    std::string remaining_text;
+
+    // NOTE: TSPLIB95 says that EOF is optional
+    if (file >> remaining_text && remaining_text != "EOF")
+    {
+        // TODO: main adds "error: " and file path
+        throw std::runtime_error{"unexpected text after last node in "};
     }
 
     return node_vector;

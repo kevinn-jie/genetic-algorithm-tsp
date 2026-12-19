@@ -1,8 +1,3 @@
-// NOTE: `import std` does not export macros, so `assert` needs this header.
-module;
-
-#include <cassert>
-
 export module neighbors;
 
 import std;
@@ -30,13 +25,16 @@ export class NeighborLists
 {
 public:
 
-    // NOTE: Matrix must not be empty, and requested_count must be more than 0
+    // NOTE: requested_count must be more than 0
     explicit NeighborLists(DistanceMatrix const& distance_matrix, int requested_count = default_neighbor_count)
     : dimension{distance_matrix.get_dimension()}
     , neighbor_count{std::min(requested_count, static_cast<int>(dimension) - 1)}
     {
-        assert(dimension > 0);
-        assert(requested_count > 0);
+        if (requested_count <= 0)
+        {
+            // TODO: main adds "error: "
+            throw std::invalid_argument{"neighbor count must be more than 0"};
+        }
 
         neighbor_vector.reserve(dimension * static_cast<std::size_t>(neighbor_count));
         std::vector<std::pair<int, int>> candidate_vector;
@@ -54,10 +52,14 @@ public:
         }
     }
 
-    std::span<int const> operator[](int node) const noexcept
+    // NOTE: Member functions in named module are not inline by default, and this is hot path
+    inline std::span<int const> operator[](int node) const
     {
-        // NOTE: Hot path, so use assert
-        assert(node >= 0 && static_cast<std::size_t>(node) < dimension);
+        if (node < 0 || static_cast<std::size_t>(node) >= dimension)
+        {
+            // TODO: main adds "error: "
+            throw std::out_of_range{"node is not in neighbor lists"};
+        }
 
         // NOTE: Convert before multiplication because int product can overflow
         std::size_t const list_size{static_cast<std::size_t>(neighbor_count)};

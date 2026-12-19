@@ -38,6 +38,28 @@ Extracted text can lose symbols in formulas. Use the `Read` tool with `pages` to
 | C++ Core Guidelines (online) | Rule ID | None |
 | Keep a Changelog (online) | Version and section title | None |
 
+## Architecture Topics
+
+Use this table for the architecture review. Read the passage before you cite it. The *Beautiful C++* column gives the chapter and the Core Guideline.
+
+| Topic | C++ Software Design | A Tour of C++ | Beautiful C++ |
+| --- | --- | --- | --- |
+| Responsibility and duplication | Guideline 2 | 3.2, p. 32 (modules with well-defined dependencies) | 2.1 (P.11) |
+| Dependencies between modules | Guidelines 1, 2, 9 | 3.5 [2], p. 42 | None |
+| Small interfaces | Guideline 3 | 3.2.2, p. 35 (a module gives access only to exported declarations) | 2.2 (I.23) |
+| Member or nonmember function | Guideline 4 | 5.6 [6], p. 69 | None |
+| Types, values, and hierarchies | Guidelines 20, 22 | 5.6 [2] and [4], p. 69 | 5.1 (P.4) |
+| Ownership and lifetime | Guideline 22 | 5.6 [12], p. 69 | 3.1 (I.11), 5.6 (E.6) |
+| Interchangeable algorithms | Guidelines 5, 19, 23 | 8.6, p. 117 (concepts) | 4.5 (T.1), 4.6 (T.10) |
+| Error-handling strategy | None | 4.6 [7] and [13], p. 51 | 3.5 (E.28) |
+| Testability and global state | Guidelines 4, 37, 38 | None | 3.2 (I.3) |
+| Shared data and threads | None | 18.7, p. 253 | 2.5 (CP.3), 5.2 (P.10) |
+| Cost of abstraction | Guidelines 29, 33, 36 | 5.6 [4], p. 69 | 5.5 (Per.7) |
+| Premature abstraction | Guidelines 2, 5 | None | 2.6 (T.120) |
+| Architecture document | Guideline 10 | None | None |
+
+The online Core Guidelines add three rules on structure that *Beautiful C++* does not cover: SF.9 (no cyclic dependencies among source files), SF.20 (namespaces for logical structure), and C.4 (member functions only for access to the representation).
+
 ## A Tour of C++
 
 Most chapters end with an "Advice" section. Start there, then read the section that the advice refers to.
@@ -59,9 +81,34 @@ Most chapters end with an "Advice" section. Start there, then read the section t
 
 ## C++ Software Design
 
-This book is about dependencies and structure, not syntax. Search for `Guideline N:` to find a guideline. Each one ends with a summary box.
+Iglberger, O'Reilly. File: `cpp_software_design_1st_edition.pdf`. This book is about dependencies and structure, not syntax. It is the primary source for the architecture review. Search for `Guideline N:` to find a guideline. Each one ends with a summary box.
 
 Guidelines 1 to 5 (change, interfaces, testability, extension) apply to most code. Guidelines 2 and 5 also warn against abstraction that the project does not need yet. Use the design pattern guidelines only when the code has several types or interchangeable algorithms.
+
+| Guideline | PDF page | Title or content |
+| --- | --- | --- |
+| 1 | 19 | Understand the importance of software design. Modules do not repair a bad structure (PDF p. 28) |
+| 2 | 29 | Design for change: single responsibility, no duplication |
+| 3 | 47 | Separate interfaces to avoid artificial coupling |
+| 4 | 52 | Design for testability: prefer nonmember, non-friend functions |
+| 5 | 61 | Design for extension: the open-closed principle |
+| 6 to 8 | 77, 87, 92 | Expected behavior of abstractions, concepts, and overload sets |
+| 9 | 99 | Ownership of abstractions: low-level details depend on high-level abstractions |
+| 10 | 118 | Consider creating an architectural document |
+| 11 to 14 | 126, 133, 142, 147 | Purpose, misconceptions, and names of design patterns |
+| 15 to 18 | 154, 167, 181, 196 | Addition of types or operations, Visitor, and `std::variant` |
+| 19 | 207 | Use Strategy to isolate how things are done. Policy-based design is its compile-time form |
+| 20 | 236 | Favor composition over inheritance |
+| 21 | 239 | Use Command to isolate what things are done |
+| 22 | 254 | Prefer value semantics over reference semantics |
+| 23 | 267 | Prefer a value-based Strategy and Command. `std::function` has a performance cost |
+| 24 to 27 | 284, 299, 320, 340 | Adapter, Observer, and CRTP |
+| 28, 29 | 352, 374 | Bridge, and its performance |
+| 30, 31 | 382, 392 | Prototype, and External Polymorphism |
+| 32 to 34 | 417, 442, 460 | Type Erasure, and its costs |
+| 35 | 479 | Decorator |
+| 36 | 507 | The trade-off between runtime and compile time |
+| 37, 38 | 525, 531 | Singleton: an implementation pattern, and how to keep it testable |
 
 ## Beautiful C++
 

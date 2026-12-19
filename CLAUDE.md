@@ -50,13 +50,14 @@ You will adhere to the user's sole sources of truth for good C++ practices, rare
 
 ### Current State
 
-The user finished the `instance`, `distance`, and `neighbors` modules. The user now does the next step of the pipeline: create the population.
+The user finished the `instance`, `distance`, `neighbors`, and `population` modules. The next step of the pipeline is to run each generation.
 
 | Module | File | Status |
 | --- | --- | --- |
-| `instance` | `src/instance.cppm` | Done, but it does not yet reject coordinates that make a distance too large for `int` |
+| `instance` | `src/instance.cppm` | Done |
 | `distance` | `src/distance.cppm` | Done |
 | `neighbors` | `src/neighbors.cppm` | Done |
+| `population` | `src/population.cppm` | Done |
 
 ## Commands and Workflows
 
