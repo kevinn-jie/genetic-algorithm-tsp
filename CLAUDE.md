@@ -50,7 +50,13 @@ You will adhere to the user's sole sources of truth for good C++ practices, rare
 
 ### Current State
 
-The user just finished building the instance file loader for reading TSPLIB headers and node coordinates and is now building the distance module for building and handling the distance matricies and calculations.
+The user finished the `instance` module and the `distance` module. The user now builds the `neighbors` module, which stores the nearest nodes of each node as candidate moves for 2-opt.
+
+| Module | File | Status |
+| --- | --- | --- |
+| `instance` | `src/instance.cppm` | Done, but it does not yet reject coordinates that make a distance too large for `int` |
+| `distance` | `src/distance.cppm` | Done |
+| `neighbors` | `src/neighbors.cppm` | In planning |
 
 ## Commands and Workflows
 
