@@ -4,12 +4,12 @@
 
 **Last update:** 2026-12-19
 
-**Now:** The plan is ready. The user confirms the decisions, then step 1 starts.
+**Now:** The user accepted `Individual`. `make_random_individual` is written and in review. Next is `make_population`.
 
 | Step | Work | Status |
 | --- | --- | --- |
-| 1 | `Individual` class | Not started |
-| 2 | `make_random_individual` and `make_population` | Not started |
+| 1 | `Individual` class | Done |
+| 2 | `make_random_individual` and `make_population` | In progress |
 | 3 | Verification | Not started |
 | 4 | `cpp-review` | Not started |
 
@@ -25,9 +25,9 @@ Status values: Not started, In progress, In review, Done. A step is Done only af
 
 ## Decisions
 
-These are proposals. The user did not confirm them yet.
+The user confirmed these decisions on 2026-12-19.
 
-| Topic | Proposal | Reason |
+| Topic | Decision | Reason |
 | --- | --- | --- |
 | Tour | `std::vector<int>` of node indexes, in the order of the visit | This is the path representation, "probably the most natural representation of a tour" [GA-TSP §4.3, p. 137]. OX uses it. |
 | Start tours | Random | Seeding with good tours can give little variety, and then the algorithm can converge quickly to a local optimum [GA-TSP, p. 160]. |
