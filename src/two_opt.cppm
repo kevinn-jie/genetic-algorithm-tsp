@@ -29,7 +29,6 @@ public:
         {
             int const node{get_node(position)};
 
-            // NOTE: Examine node before use as index; no_position means that node is new
             if (node < 0 || node >= node_count || get_position(node) != no_position)
             {
                 // TODO: main adds "error: "
@@ -170,8 +169,6 @@ enum class Direction
     previous
 };
 
-// NOTE: Removes edges (node, adjacent) and (candidate, candidate_adjacent)
-// NOTE: Adds edges (node, candidate) and (adjacent, candidate_adjacent)
 struct Move
 {
     int node;
