@@ -48,6 +48,8 @@ The previous implementation does these steps:
 
 You will adhere to the user's sole sources of truth for good C++ practices, rarely web searching for other sources. The sources the user obeys are listed in [project documentation references](#project-documentation-references): A Tour of C++ (3rd Edition), Beautiful C++ (1st Edition), C++ Software Design (1st Edition). Consequently, you will also aim to develop code while utilizing the C++20 library and other modern C++ features.
 
+Before you write, explain, or review C++ code, read [A Tour of C++: Critical Points](.claude/used_documentation/a_tour_of_cpp_3rd_edition_critical_points.md). It lists the rules from the "Advice" sections of *A Tour of C++* that apply to every project. Do not ignore these rules. If code breaks a rule on purpose, say which rule and why. When you cite a rule, cite the book, not this summary.
+
 ### Current State
 
 The user finished the `instance`, `distance`, `neighbors`, `population`, `two_opt`, `selection`, `crossover`, and `mutation` modules. The next step of the pipeline is to run each generation.
@@ -76,6 +78,7 @@ Nothing here yet.
 Documentation used for programming:
 
 * [A Tour of C++ (3rd Edition)](.claude/used_documentation/a_tour_of_cpp_3rd_edition.pdf)
+    * [Critical Points](.claude/used_documentation/a_tour_of_cpp_3rd_edition_critical_points.md): the rules to read first (see [Programming Conventions](#programming-conventions))
 * Beautiful C++ (1st Edition)
 * [C++ Software Design (1st Edition)](.claude/used_documentation/cpp_software_design_1st_edition.pdf)
 * [keep-a-changelog](https://github.com/olivierlacan/keep-a-changelog/blob/main/CHANGELOG.md)

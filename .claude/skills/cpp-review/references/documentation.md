@@ -62,6 +62,8 @@ The online Core Guidelines add three rules on structure that *Beautiful C++* doe
 
 ## A Tour of C++
 
+Start with `a_tour_of_cpp_3rd_edition_critical_points.md` in the same folder. It groups the advice that applies to every project by topic, with the section and advice number of each rule. It has no page numbers. Use the table below to find the page, then read the rule in the PDF before you cite it.
+
 Most chapters end with an "Advice" section. Start there, then read the section that the advice refers to.
 
 | Topic | Advice section | Printed page |

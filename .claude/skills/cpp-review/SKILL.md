@@ -21,9 +21,10 @@ If no file is named, use the file from the conversation. If the user asks about 
 ## 1. Read the Context
 
 1. Read `CLAUDE.md` for the project aim, the current state, and the list of references.
-2. Read each file under review in full, with its existing comments.
-3. Read the other files in `src/`, also when only one file is under review. The architecture review needs the full picture. If the project is too large for this, read the files that import the file under review or that it imports, and the exported interfaces of the others.
-4. Note each thing that you cannot explain from the code or `CLAUDE.md`. These notes become your questions.
+2. Read `.claude/used_documentation/a_tour_of_cpp_3rd_edition_critical_points.md` in full. It lists the rules that apply to every file. If it is missing, tell the user, and use the "Advice" sections of *A Tour of C++* (see the documentation guide).
+3. Read each file under review in full, with its existing comments.
+4. Read the other files in `src/`, also when only one file is under review. The architecture review needs the full picture. If the project is too large for this, read the files that import the file under review or that it imports, and the exported interfaces of the others.
+5. Note each thing that you cannot explain from the code or `CLAUDE.md`. These notes become your questions.
 
 ## 2. Ask for the Specification
 
@@ -57,10 +58,11 @@ Read [references/documentation.md](references/documentation.md). It tells you ho
 Do these steps for one file at a time, and complete all files before step 4:
 
 1. List the candidate critiques: correctness, numerical edge cases, interfaces, names, error handling, constants, and structure.
-2. Search the documentation for each one. Read the passage, not only the matching line, because a guideline often has exceptions.
-3. Check the mathematics against the mathematics references, not only the C++ style.
-4. Web search for facts that the documents do not cover or that can be out of date, such as compiler support.
-5. Write the findings to a notes file in the session scratchpad directory, not in the repository. For each finding, record an ID, the file and function, the critique, its effect, and its source. If there is no scratchpad, keep the list in memory.
+2. Check the file against each rule in the critical points file. Add each rule that the code breaks to the candidates. Do not skip a rule because it looks small.
+3. Search the documentation for each one. Read the passage, not only the matching line, because a guideline often has exceptions.
+4. Check the mathematics against the mathematics references, not only the C++ style.
+5. Web search for facts that the documents do not cover or that can be out of date, such as compiler support.
+6. Write the findings to a notes file in the session scratchpad directory, not in the repository. For each finding, record an ID, the file and function, the critique, its effect, and its source. If there is no scratchpad, keep the list in memory.
 
 The notes keep the details safe while you look at the full project. Do not skip small findings because an architecture finding can be more interesting.
 
@@ -68,6 +70,7 @@ Rules for all critiques, also in step 4:
 
 * Keep a critique only if it applies to this code now, or to a next step that `CLAUDE.md` or the user names. It must agree with the user's answers. Drop general advice.
 * If two sources disagree, choose the one that fits the project and tell the user.
+* Do not cite the critical points file. It is a summary. Find the rule in the book and cite the book.
 * Never write a citation from memory. If you cannot find a source, either drop the critique or, for a clear bug, write `See: no source found` so that the user knows.
 
 ## 4. Review the Architecture
