@@ -229,6 +229,9 @@ void make_move(IndexedTour& tour, Move const& move)
     }
 }
 
+// TODO(architecture): accept start nodes for work queue when generation loop works (after first 2-opt, most edges of child come from two parents, but queue starts with all nodes)
+//       Affects: generation loop, which must find nodes at edges that are not in both parents
+//       See: Merz and Freisleben, Memetic Algorithms for the Traveling Salesman Problem, 4.3, p. 326
 // NOTE: neighbor_lists must come from same distance_matrix
 // NOTE: Neighbor lists and don't-look bits omit some moves, so result is not always 2-optimal
 export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)

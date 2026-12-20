@@ -62,6 +62,8 @@ private:
     std::vector<int> distance_matrix;
 };
 
+// TODO: return long long from lambda (std::transform_reduce can add int results in any grouping, so partial sum can overflow int)
+//       See: C++ Core Guidelines, ES.103; cppreference, std::transform_reduce
 export long long compute_tour_length(std::span<int const> tour, DistanceMatrix const& distance_matrix)
 {
     // NOTE: back() and front() of empty span are undefined behavior

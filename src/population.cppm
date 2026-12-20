@@ -27,6 +27,8 @@ bool is_valid_tour(std::span<int const> tour, std::size_t dimension)
     return true;
 }
 
+// TODO: validate tour before length is computed (node out of range throws std::out_of_range from distance matrix, not std::invalid_argument)
+//       See: C++ Core Guidelines, P.7
 export class Individual
 {
 public:
