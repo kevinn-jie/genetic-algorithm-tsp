@@ -34,7 +34,7 @@ next_population.emplace_back(apply_two_opt(std::move(child_tour), distance_matri
 | Segment | The child gets the nodes between the two cut points in the same order and position | Starkweather, 2.2 |
 | Other nodes | Start after the second cut point, in the child and in the other parent. Skip the nodes that the child has. Continue from the first position at the end | Larrañaga, 4.3.3, p. 141 |
 | Quality | The best operators were ER, OX1, POS, and OX2, in three small instances | Larrañaga, 6.3, p. 165 |
-| Comparison | OX is better than PMX, and PMX is better than CX | Larrañaga, 7, p. 166; Starkweather, 3 |
+| Comparison | OX is better than PMX, and PMX is better than CX | Oliver et al., 1987, reported in Larrañaga, 7, p. 166. Starkweather, 3, found the same order in its own tests |
 | Limit of OX | Edge recombination (ER) keeps adjacency better, and it had the best results | Starkweather, 3.1 |
 
 The sources call this operator OX1. OX2 is a different operator (Syswerda, 1991). Do not implement that version.
@@ -72,9 +72,10 @@ If the parents change places, the child is `4 5 [6 8 7] 1 2 3`.
 | Probability of segment length 1 | `1 / n` |
 | Probability of segment length `k`, for `k` ≥ 2 | `2(n - k + 1) / n²` |
 | Mean segment length | `(n² - 1) / (3n) + 1`, approximately `n / 3` |
-| Probability that the segment makes the child a copy, for `n` ≥ 3 | `6 / n²` |
+| Minimum probability that the child is a copy of the segment parent, for `n` ≥ 3 | `6 / n²` |
 
 - The last row adds the segments of length `n` and `n - 1`. With length `n - 1`, only one node and one position are left.
+- It is a minimum, because it counts only the segments that always make a copy. Similar parents make copies more frequently, and parents become similar in later generations.
 - The child gets approximately 1/3 of its nodes from the segment parent and 2/3 from the order parent.
 
 ### Why the Child Is Always Valid
@@ -201,9 +202,23 @@ I ran a test genetic algorithm: population 200, `s` = 3, 10% swap mutation, 2-op
 | `pcb442` | 0.35% ± 0.07 | 0.38% ± 0.10 | 0.75% ± 0.31 | 0.48% ± 0.10 |
 | `pr1002` | 0.87% ± 0.19 | 0.80% ± 0.16 | 2.02% ± 0.32 | 1.11% ± 0.21 |
 
-- **Crossover is useful:** OX has a smaller average gap than both versions without crossover, on all three instances.
+- **Crossover is useful on the largest instance:** on `pr1002`, OX has a clearly smaller average gap than both versions without crossover. On the smaller instances, the advantage over 100% mutation is small or not certain. See the second run.
 - **The simple segment is sufficient:** the difference between the two OX versions is smaller than the variation between seeds.
 - **OX keeps most edges:** in the first generation, only 1.2% to 2.1% of the edges of a child are in neither parent.
+
+#### Second Run
+
+A second test genetic algorithm used the same parameters and 10 seeds. The details of the two programs can be different. It did not include the segment that can go around the end.
+
+| Instance | OX | No crossover | No crossover, 100% mutation |
+| --- | --- | --- | --- |
+| `a280` | 0.00% ± 0.00 | 0.26% ± 0.38 | 0.00% ± 0.00 |
+| `pcb442` | 0.36% ± 0.10 | 0.77% ± 0.46 | 0.47% ± 0.15 |
+| `pr1002` | 0.85% ± 0.18 | 2.13% ± 0.32 | 1.11% ± 0.19 |
+
+- **`a280`:** OX has no advantage over 100% mutation.
+- **`pcb442`:** the advantage over 100% mutation is small compared with the variation between seeds.
+- **`pr1002`:** the advantage is clear.
 
 **Recommendation:** use OX with the simple segment. Measure again with the real generation loop.
 
