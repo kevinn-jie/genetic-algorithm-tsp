@@ -133,6 +133,23 @@ public:
     {
     }
 
+    explicit WorkQueue(std::span<int const> start_nodes, std::size_t dimension)
+
+    // NOTE: Parentheses set size; braces make list with two elements
+    : is_queued(dimension, false)
+    {
+        for (int const node : start_nodes)
+        {
+            if (node < 0 || static_cast<std::size_t>(node) >= dimension)
+            {
+                // TODO: main adds "error: "
+                throw std::invalid_argument{"start node is not in tour"};
+            }
+
+            push(node);
+        }
+    }
+
     bool is_empty() const noexcept
     {
         return node_queue.empty();
@@ -229,17 +246,8 @@ void make_move(IndexedTour& tour, Move const& move)
     }
 }
 
-// TODO(architecture): accept start nodes for work queue when generation loop works (after first 2-opt, most edges of child come from two parents, but queue starts with all nodes)
-//       Affects: generation loop, which must find nodes at edges that are not in both parents
-//       See: Merz and Freisleben, Memetic Algorithms for the Traveling Salesman Problem, 4.3, p. 326
-// NOTE: neighbor_lists must come from same distance_matrix
-// NOTE: Neighbor lists and don't-look bits omit some moves, so result is not always 2-optimal
-export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)
+std::vector<int> improve_tour(IndexedTour indexed_tour, WorkQueue work_queue, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)
 {
-    // NOTE: Construct queue first because tour is empty after move
-    WorkQueue work_queue{tour};
-    IndexedTour indexed_tour{std::move(tour), distance_matrix.get_dimension()};
-
     while (!work_queue.is_empty())
     {
         int const node{work_queue.pop()};
@@ -259,4 +267,24 @@ export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, Dista
     }
 
     return std::move(indexed_tour).release_tour();
+}
+
+// NOTE: neighbor_lists must come from same distance_matrix
+// NOTE: Neighbor lists and don't-look bits omit some moves, so result is not always 2-optimal
+export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)
+{
+    // NOTE: Construct queue first because tour is empty after move
+    WorkQueue work_queue{tour};
+    IndexedTour indexed_tour{std::move(tour), distance_matrix.get_dimension()};
+    return improve_tour(std::move(indexed_tour), std::move(work_queue), distance_matrix, neighbor_lists);
+}
+
+// NOTE: neighbor_lists must come from same distance_matrix
+// NOTE: start_nodes are nodes with changed edges; use other overload if tour is not result of 2-opt with few changes
+export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, std::span<int const> start_nodes, DistanceMatrix const& distance_matrix, NeighborLists const& neighbor_lists)
+{
+    // NOTE: Construct queue first because start_nodes can refer to tour
+    WorkQueue work_queue{start_nodes, distance_matrix.get_dimension()};
+    IndexedTour indexed_tour{std::move(tour), distance_matrix.get_dimension()};
+    return improve_tour(std::move(indexed_tour), std::move(work_queue), distance_matrix, neighbor_lists);
 }

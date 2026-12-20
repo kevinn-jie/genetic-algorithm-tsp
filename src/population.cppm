@@ -27,22 +27,26 @@ bool is_valid_tour(std::span<int const> tour, std::size_t dimension)
     return true;
 }
 
-// TODO: validate tour before length is computed (node out of range throws std::out_of_range from distance matrix, not std::invalid_argument)
-//       See: C++ Core Guidelines, P.7
+std::vector<int> validate_tour(std::vector<int> tour, std::size_t dimension)
+{
+    if (!is_valid_tour(tour, dimension))
+    {
+        // TODO: main adds "error: "
+        throw std::invalid_argument{"tour must have each node one time"};
+    }
+
+    return tour;
+}
+
 export class Individual
 {
 public:
     explicit Individual(std::vector<int> tour_, DistanceMatrix const& distance_matrix)
-    : tour{std::move(tour_)}
+    : tour{validate_tour(std::move(tour_), distance_matrix.get_dimension())}
 
     // NOTE: Use tour, not tour_, because tour_ is empty after move
     , length{compute_tour_length(tour, distance_matrix)}
     {
-        if (!is_valid_tour(tour, distance_matrix.get_dimension()))
-        {
-            // TODO: main adds "error: "
-            throw std::invalid_argument{"tour must have each node one time"};
-        }
     }
 
     std::vector<int> const& get_tour() const noexcept
