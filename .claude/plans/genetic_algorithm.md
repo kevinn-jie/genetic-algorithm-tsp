@@ -202,7 +202,7 @@ Decision from the review: each module that reads a file adds the file path to it
 
 1. ~~Add the file path in the `instance` module.~~ Done.
 2. Do the namespace `TODO(architecture)` in `src/instance.cppm`, because the new modules must use the namespace too. The other `TODO` comments from the second review can wait.
-3. Make `src/optimal_length.cppm`. Test it with `berlin52` (7542), a name that is not in the file (`std::nullopt`), and a missing file (`std::nullopt`).
+3. ~~Make `src/optimal_length.cppm`.~~ Done. 14 tests pass: known names, unknown names, a missing file, CRLF and LF files, blank lines, and five types of ill-formed lines.
 4. Make `src/genetic_algorithm.cppm` with the structs and the enum.
 5. Write `validate_settings`, `make_improved_individual`, `make_child_tour`, `make_record`, and `find_stop_reason`.
 6. Write `make_next_population`.
