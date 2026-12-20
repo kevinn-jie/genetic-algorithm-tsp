@@ -120,7 +120,7 @@ Do the same tests on your version.
 
 ## Done When
 
-* [ ] `src/mutation.cppm` compiles with no warnings.
-* [ ] All tests pass.
-* [ ] `CLAUDE.md` shows `mutation` as done.
-* [ ] `CHANGELOG.md` has an entry (use the `update-changelog` skill).
+* [x] `src/mutation.cppm` compiles with no warnings.
+* [x] All tests pass.
+* [x] `CLAUDE.md` shows `mutation` as done.
+* [x] `CHANGELOG.md` has an entry (use the `update-changelog` skill).
