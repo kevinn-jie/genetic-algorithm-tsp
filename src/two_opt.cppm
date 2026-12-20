@@ -4,6 +4,9 @@ import std;
 import distance;
 import neighbors;
 
+namespace tsp
+{
+
 // NOTE: Marks node that has no position yet
 constexpr int no_position{-1};
 
@@ -11,8 +14,8 @@ constexpr int no_position{-1};
 class IndexedTour
 {
 public:
-    explicit IndexedTour(std::vector<int> tour_, std::size_t dimension)
-    : tour{std::move(tour_)}
+    explicit IndexedTour(std::vector<int> initial_tour, std::size_t dimension)
+    : tour{std::move(initial_tour)}
 
     // NOTE: Parentheses set size; braces make list with two elements
     , position_vector(dimension, no_position)
@@ -287,4 +290,6 @@ export [[nodiscard]] std::vector<int> apply_two_opt(std::vector<int> tour, std::
     WorkQueue work_queue{start_nodes, distance_matrix.get_dimension()};
     IndexedTour indexed_tour{std::move(tour), distance_matrix.get_dimension()};
     return improve_tour(std::move(indexed_tour), std::move(work_queue), distance_matrix, neighbor_lists);
+}
+
 }

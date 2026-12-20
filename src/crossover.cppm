@@ -3,6 +3,9 @@ export module crossover;
 import std;
 import population;
 
+namespace tsp
+{
+
 std::vector<int> make_child(std::span<int const> segment_parent, std::span<int const> order_parent, std::size_t first, std::size_t last)
 {
     std::size_t const dimension{segment_parent.size()};
@@ -60,4 +63,6 @@ export [[nodiscard]] std::vector<int> apply_order_crossover(Individual const& se
 
     auto const [first, last]{std::minmax(position1, position2)};
     return make_child(segment_tour, order_tour, first, last);
+}
+
 }

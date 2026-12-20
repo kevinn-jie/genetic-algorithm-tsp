@@ -3,6 +3,9 @@ export module selection;
 import std;
 import population;
 
+namespace tsp
+{
+
 export inline constexpr int default_tournament_size{3};
 
 // NOTE: tournament_size must be more than 0
@@ -48,4 +51,6 @@ export [[nodiscard]] Individual const& find_elite(std::span<Individual const> po
     }
 
     return *std::ranges::min_element(population, {}, &Individual::get_length);
+}
+
 }

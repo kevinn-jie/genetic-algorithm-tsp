@@ -3,13 +3,23 @@ export module neighbors;
 import std;
 import distance;
 
+namespace tsp
+{
+
 export inline constexpr int default_neighbor_count{10};
 
-// TODO: add a NOTE that the out-parameter candidate_vector breaks A Tour of C++ 3.5 [11] on purpose (the vector keeps its capacity, so the constructor allocates one time, not n times)
-//       See: A Tour of C++, 3.5 [11], p. 42
-// TODO: replace std::pair<int, int> with a named struct, for example Candidate with distance and node and a defaulted operator<=> (now the reader must know that first is the distance, and that the order in the pair sets the sort order)
-//       See: A Tour of C++, 15.5 [19], p. 212
-void find_nearest_candidates(DistanceMatrix const& distance_matrix, int node, int neighbor_count, std::vector<std::pair<int, int>>& candidate_vector)
+struct Candidate
+{
+    int distance{};
+    int node{};
+
+    // NOTE: Sorts by distance, then by node, so equal distances have a fixed order
+    auto operator<=>(Candidate const&) const = default;
+};
+
+// NOTE: Out-parameter breaks A Tour of C++ 3.5 [11] on purpose
+// NOTE: candidate_vector keeps its capacity, so constructor allocates one time, not n times
+void find_nearest_candidates(DistanceMatrix const& distance_matrix, int node, int neighbor_count, std::vector<Candidate>& candidate_vector)
 {
     candidate_vector.clear();
     int const node_count{static_cast<int>(distance_matrix.get_dimension())};
@@ -18,7 +28,7 @@ void find_nearest_candidates(DistanceMatrix const& distance_matrix, int node, in
     {
         if (candidate != node)
         {
-            candidate_vector.emplace_back(distance_matrix(node, candidate), candidate);
+            candidate_vector.push_back(Candidate{distance_matrix(node, candidate), candidate});
         }
     }
 
@@ -29,8 +39,6 @@ export class NeighborLists
 {
 public:
 
-    // TODO: replace the push_back loop with std::ranges::copy into std::back_inserter(neighbor_vector) (a standard algorithm states the intent)
-    //       See: A Tour of C++, 13.7 [7] and [11], p. 184
     // NOTE: requested_count must be more than 0
     explicit NeighborLists(DistanceMatrix const& distance_matrix, int requested_count = default_neighbor_count)
     : dimension{distance_matrix.get_dimension()}
@@ -43,18 +51,14 @@ public:
         }
 
         neighbor_vector.reserve(dimension * static_cast<std::size_t>(neighbor_count));
-        std::vector<std::pair<int, int>> candidate_vector;
+        std::vector<Candidate> candidate_vector;
         candidate_vector.reserve(dimension - 1);
         int const node_count{static_cast<int>(dimension)};
 
         for (int node{0}; node < node_count; ++node)
         {
             find_nearest_candidates(distance_matrix, node, neighbor_count, candidate_vector);
-
-            for (int const neighbor : candidate_vector | std::views::take(neighbor_count) | std::views::values)
-            {
-                neighbor_vector.push_back(neighbor);
-            }
+            std::ranges::copy(candidate_vector | std::views::take(neighbor_count) | std::views::transform(&Candidate::node), std::back_inserter(neighbor_vector));
         }
     }
 
@@ -82,3 +86,5 @@ private:
     int neighbor_count;
     std::vector<int> neighbor_vector;
 };
+
+}

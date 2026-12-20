@@ -2,6 +2,9 @@ export module mutation;
 
 import std;
 
+namespace tsp
+{
+
 export inline constexpr double default_mutation_rate{0.1};
 
 // NOTE: tour must have at least two nodes, because size - 2 wraps around for one node
@@ -51,4 +54,6 @@ export [[nodiscard]] std::vector<int> apply_swap_mutation(std::vector<int> tour,
 
     swap_random_nodes(tour, generator);
     return tour;
+}
+
 }

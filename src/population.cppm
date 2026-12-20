@@ -3,6 +3,9 @@ export module population;
 import std;
 import distance;
 
+namespace tsp
+{
+
 export inline constexpr int default_population_size{200};
 
 bool is_valid_tour(std::span<int const> tour, std::size_t dimension)
@@ -38,16 +41,13 @@ std::vector<int> validate_tour(std::vector<int> tour, std::size_t dimension)
     return tour;
 }
 
-// TODO(architecture): rename constructor parameters such as tour_ to a name that does not look like the member, for example initial_tour (the NOTE below shows that tour and tour_ are easy to confuse after the move)
-//       Affects: two_opt.cppm (IndexedTour), distance.cppm (DistanceMatrix)
-//       See: A Tour of C++, 1.10 [24], p. 19
 export class Individual
 {
 public:
-    explicit Individual(std::vector<int> tour_, DistanceMatrix const& distance_matrix)
-    : tour{validate_tour(std::move(tour_), distance_matrix.get_dimension())}
+    explicit Individual(std::vector<int> initial_tour, DistanceMatrix const& distance_matrix)
+    : tour{validate_tour(std::move(initial_tour), distance_matrix.get_dimension())}
 
-    // NOTE: Use tour, not tour_, because tour_ is empty after move
+    // NOTE: Use tour, not initial_tour, because initial_tour is empty after move
     , length{compute_tour_length(tour, distance_matrix)}
     {
     }
@@ -81,8 +81,6 @@ Individual make_random_individual(DistanceMatrix const& distance_matrix, std::mt
     return Individual{std::move(tour), distance_matrix};
 }
 
-// TODO: replace the push_back loop with std::ranges::generate_n into std::back_inserter(population) (a standard algorithm states the intent)
-//       See: A Tour of C++, 13.7 [7] and [11], p. 184
 // NOTE: population_size must be more than 0
 export std::vector<Individual> make_population(DistanceMatrix const& distance_matrix, std::mt19937& generator, int population_size = default_population_size)
 {
@@ -95,10 +93,12 @@ export std::vector<Individual> make_population(DistanceMatrix const& distance_ma
     std::vector<Individual> population;
     population.reserve(static_cast<std::size_t>(population_size));
 
-    for (int count{0}; count < population_size; ++count)
+    std::ranges::generate_n(std::back_inserter(population), population_size, [&distance_matrix, &generator]
     {
-        population.push_back(make_random_individual(distance_matrix, generator));
-    }
+        return make_random_individual(distance_matrix, generator);
+    });
 
     return population;
+}
+
 }

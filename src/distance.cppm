@@ -3,6 +3,9 @@ export module distance;
 import std;
 import instance;
 
+namespace tsp
+{
+
 int compute_distance(Node const& node1, Node const& node2) noexcept
 {
     double const x_difference{node1.x_coordinate - node2.x_coordinate};
@@ -13,16 +16,14 @@ int compute_distance(Node const& node1, Node const& node2) noexcept
     return static_cast<int>(distance + 0.5);
 }
 
-// TODO: rename the member distance_matrix to, for example, distances (in the other modules, distance_matrix is a DistanceMatrix object; here it is the vector in that object)
-//       See: A Tour of C++, 1.10 [24], p. 19
 export class DistanceMatrix
 {
 public:
-    explicit DistanceMatrix(std::span<Node const> node_vector_)
-    : dimension{node_vector_.size()}
+    explicit DistanceMatrix(std::span<Node const> nodes)
+    : dimension{nodes.size()}
 
     // NOTE: Parentheses set size; braces make list with one element
-    , distance_matrix(dimension * dimension)
+    , distances(dimension * dimension)
     {
         if (dimension == 0)
         {
@@ -34,9 +35,9 @@ public:
         {
             for (std::size_t node2{node1 + 1}; node2 < dimension; ++node2)
             {
-                int const distance{compute_distance(node_vector_[node1], node_vector_[node2])};
-                distance_matrix[node1 * dimension + node2] = distance;
-                distance_matrix[node2 * dimension + node1] = distance;
+                int const distance{compute_distance(nodes[node1], nodes[node2])};
+                distances[node1 * dimension + node2] = distance;
+                distances[node2 * dimension + node1] = distance;
             }
         }
     }
@@ -51,7 +52,7 @@ public:
         }
 
         // NOTE: Convert before multiplication because int product can overflow
-        return distance_matrix[static_cast<std::size_t>(node1) * dimension + static_cast<std::size_t>(node2)];
+        return distances[static_cast<std::size_t>(node1) * dimension + static_cast<std::size_t>(node2)];
     }
 
     std::size_t get_dimension() const noexcept
@@ -61,7 +62,7 @@ public:
 
 private:
     std::size_t dimension;
-    std::vector<int> distance_matrix;
+    std::vector<int> distances;
 };
 
 export long long compute_tour_length(std::span<int const> tour, DistanceMatrix const& distance_matrix)
@@ -87,4 +88,6 @@ export long long compute_tour_length(std::span<int const> tour, DistanceMatrix c
             return distance_matrix(node1, node2);
         }
     );
+}
+
 }
