@@ -38,6 +38,9 @@ std::vector<int> validate_tour(std::vector<int> tour, std::size_t dimension)
     return tour;
 }
 
+// TODO(architecture): rename constructor parameters such as tour_ to a name that does not look like the member, for example initial_tour (the NOTE below shows that tour and tour_ are easy to confuse after the move)
+//       Affects: two_opt.cppm (IndexedTour), distance.cppm (DistanceMatrix)
+//       See: A Tour of C++, 1.10 [24], p. 19
 export class Individual
 {
 public:
@@ -78,6 +81,8 @@ Individual make_random_individual(DistanceMatrix const& distance_matrix, std::mt
     return Individual{std::move(tour), distance_matrix};
 }
 
+// TODO: replace the push_back loop with std::ranges::generate_n into std::back_inserter(population) (a standard algorithm states the intent)
+//       See: A Tour of C++, 13.7 [7] and [11], p. 184
 // NOTE: population_size must be more than 0
 export std::vector<Individual> make_population(DistanceMatrix const& distance_matrix, std::mt19937& generator, int population_size = default_population_size)
 {

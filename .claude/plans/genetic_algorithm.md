@@ -83,7 +83,7 @@ Small instances (eil51, berlin52, kroA100, ch150, a280) found the optimum in 19 
 | Decision | Reason |
 | --- | --- |
 | 2-opt on the initial population | Larrañaga (5, p. 161), step 2. The measured effect is small, but the cost is one generation. Without it, the first tournament compares random tours |
-| Full work queue in 2-opt (first overload of `apply_two_opt`) | The partial queue is 1.5 to 2 times faster, but it found fewer optima and gave a larger error. The full queue sets all don't-look bits to 0, as Helsgaun (5.4, p. 46) does at the start. Keep the partial queue as a later optimization (Core Guidelines Per.1, Per.6) |
+| Full work queue in 2-opt (first overload of `apply_two_opt`) | The partial queue is 1.5 to 2 times faster, but it found fewer optima and gave a larger error. The full queue sets all don't-look bits to 0, as Helsgaun (5.4, p. 46) does at the start. Keep the partial queue as a later optimization. Tour, 12.9 [16], p. 170 (measure, do not trust intuition) |
 | Keep swap mutation | Double-bridge gave no improvement. This closes the comparison from the mutation plan |
 | Keep duplicates | The effect is different on the two instances, and it doubles the time. Merz (4.2.5, p. 326) removes them; test again later |
 | Population size 200 | A population of 40 found fewer optima on ch150 (6 of 20) and kroA200 (8 of 20). Merz (4.2.5, p. 326) uses 10 to 40, but with Lin-Kernighan, which is a stronger local search |
@@ -93,13 +93,17 @@ Small instances (eil51, berlin52, kroA100, ch150, a280) found the optimum in 19 
 ### `genetic_algorithm`
 
 ```cpp
+// NOTE: All exports go in the project namespace (see TODO(architecture) in src/instance.cppm)
+export inline constexpr int default_maximum_generation_count{10'000};
+export inline constexpr int default_stagnation_limit{200};
+
 export struct AlgorithmSettings
 {
     int population_size{default_population_size};
     int tournament_size{default_tournament_size};
     double mutation_rate{default_mutation_rate};
-    int maximum_generation_count{10'000};
-    int stagnation_limit{200};
+    int maximum_generation_count{default_maximum_generation_count};
+    int stagnation_limit{default_stagnation_limit};
     std::optional<long long> optimal_length;
 };
 
@@ -112,8 +116,8 @@ export enum class StopReason
 
 export struct GenerationRecord
 {
-    long long elite_length;
-    double mean_length;
+    long long elite_length{};
+    double mean_length{};
 };
 
 export struct AlgorithmResult
@@ -134,7 +138,8 @@ export [[nodiscard]] AlgorithmResult run_genetic_algorithm(
 | Decision | Reason |
 | --- | --- |
 | One settings struct, not six parameters | Beautiful C++, 2.2 (I.23), p. 71; Tour, 2.6 [2], p. 28. The members are independent, so use `struct` (Core Guidelines C.2) |
-| Defaults come from the module constants | One source for each value (Core Guidelines ES.45; CSD, Guideline 2 (DRY)) |
+| Defaults are named constants, from this module and the other modules | No magic numbers, and one source for each value. Tour, 1.10 [20], p. 19; CSD, Guideline 2 (DRY) |
+| Default initializers in `GenerationRecord` | Tour, 6.7 [8], p. 85. `AlgorithmResult` has none: `Individual` has no default constructor, and the function always sets all members |
 | `optimal_length` is `std::optional` | Not all instances have a known optimum |
 | One result struct | Beautiful C++, 4.1 (F.21), p. 181 |
 | `enum class StopReason` | The caller can show why the run stopped. Tour, 2.6 [7], p. 28; Beautiful C++, 4.2 (Enum.3), p. 193 |
@@ -163,8 +168,8 @@ Do not export these. Each one has one responsibility:
 export std::optional<long long> find_optimal_length(std::filesystem::path const& file_path, std::string_view instance_name);
 ```
 
-* Return `std::nullopt` if the file does not have the instance.
-* Throw `std::runtime_error` with the full path in the message if the file does not open, or if a line is not `name: length`. The module adds the path itself, as the `instance` module does (see "Error Handling").
+* Return `std::nullopt` if the file does not have the instance, or if the file does not open. A file that does not open is a normal, expected failure, and the immediate caller (`main`) handles it: the run continues with no stop at the optimum. Tour, 4.4, p. 47; 4.6 [3] and [4], p. 51.
+* Throw `std::runtime_error` with the full path in the message if a line is not `name: length`. This is ill-formed input (Tour, 11.10 [3], p. 154), not an expected failure.
 * Read with `file >> name >> length`. The file has CRLF line ends and the names end with `:`. `>>` skips `\r`, so no special code is necessary.
 
 ### `main`
@@ -174,7 +179,8 @@ genetic_algorithm_tsp <instance.tsp> [seed]
 ```
 
 * With no seed, use `std::random_device{}()`. Always print the seed, so you can repeat the run.
-* Print the instance name, seed, elite length, number of generations, stop reason, and percent error if the optimum is known.
+* Print the instance name, seed, elite length, number of generations, stop reason, and percent error if the optimum is known. If it is not known, print `optimal length: unknown`, so that a wrong working directory is visible.
+* Use `'\n'`, not `std::endl` (Tour, 11.10 [4], p. 154). Use `std::cout` for the result and `std::cerr` for errors (Tour, 11.10 [6], p. 154).
 * `res/optimal_tour_lengths.txt` is relative to the working directory. Run the program from the repository root.
 
 ## Error Handling
@@ -184,28 +190,30 @@ Decision from the review: each module that reads a file adds the file path to it
 | Module | Exception | Who adds the path |
 | --- | --- | --- |
 | `instance` | `std::runtime_error` | `read_node_file` catches it and throws it again with `file_path` added (done) |
-| `optimal_length` | `std::runtime_error` | `find_optimal_length` puts the path in the message when it throws |
+| `optimal_length` | `std::runtime_error`, only for an ill-formed line | `find_optimal_length` puts the path in the message when it throws |
 | All others | `std::invalid_argument`, `std::out_of_range` | No path. The message is a full sentence |
 
 * In `main`, catch `std::exception const&` one time, print `"error: " + what()` to `std::cerr`, and return 1. Tour, 4.6 [7] and [9], p. 51 (a strategy early in the design; do not catch every exception in every function).
-* Catch by reference (Core Guidelines E.15).
+* Catch by reference (Core Guidelines E.15; no rule in the three books).
+* `instance` throws for a file that does not open. This breaks Tour 4.6 [3] on purpose: main gets this error by the same path as the parse errors, and 4.4 (p. 48) says "when in doubt, prefer exceptions". `optimal_length` does not throw for it, because there the run can continue.
 * `std::bad_alloc` comes from the distance matrix of a large instance. The `catch` in `main` also handles it. Tour (4.3, p. 46) warns that a large request can make the program slow before `bad_alloc` occurs.
 
 ## Steps
 
 1. ~~Add the file path in the `instance` module.~~ Done.
-2. Make `src/optimal_length.cppm`. Test it with `berlin52` (7542), a name that is not in the file, and a missing file.
-3. Make `src/genetic_algorithm.cppm` with the structs and the enum.
-4. Write `validate_settings`, `make_improved_individual`, `make_child_tour`, `make_record`, and `find_stop_reason`.
-5. Write `make_next_population`.
-6. Write `run_genetic_algorithm`:
+2. Do the namespace `TODO(architecture)` in `src/instance.cppm`, because the new modules must use the namespace too. The other `TODO` comments from the second review can wait.
+3. Make `src/optimal_length.cppm`. Test it with `berlin52` (7542), a name that is not in the file (`std::nullopt`), and a missing file (`std::nullopt`).
+4. Make `src/genetic_algorithm.cppm` with the structs and the enum.
+5. Write `validate_settings`, `make_improved_individual`, `make_child_tour`, `make_record`, and `find_stop_reason`.
+6. Write `make_next_population`.
+7. Write `run_genetic_algorithm`:
     * Validate the settings.
     * Make the population, then replace each individual with `make_improved_individual`.
     * Add the first record. Then loop until `find_stop_reason` returns a value.
     * Reset the stagnation count to 0 when the elite length decreases; else add 1.
-7. Write `src/main.cpp`.
-8. Build and do the tests below.
-9. Update `CLAUDE.md` (status table and "Build and Test") and `CHANGELOG.md` (use the `update-changelog` skill).
+8. Write `src/main.cpp`.
+9. Build and do the tests below.
+10. Update `CLAUDE.md` (status table and "Build and Test") and `CHANGELOG.md` (use the `update-changelog` skill).
 
 ## Build
 
@@ -232,7 +240,7 @@ g++ -std=c++20 -fmodules --compile-std-module -O2 -Wall -Wextra -Wpedantic `
 | `individual.get_tour()` into `apply_two_opt` | It copies the tour, and that is correct here: the old individual stays valid until the assignment |
 | Stagnation check with `<=` | Use `<`. An equal length is not an improvement |
 | `history.size()` compared with an `int` | Use `std::cmp_greater_equal`, or convert one time |
-| `return std::move(result);` | Use `return result;` (Core Guidelines F.48) |
+| `return std::move(result);` | Use `return result;`. Tour, 16.9 [14], p. 226 (avoid explicit use of `std::move()`) |
 
 ## Tests
 
@@ -253,12 +261,13 @@ The prototype passed these tests. Do the same tests on your version.
 | `berlin52.tsp 1` | Length 7542 |
 | `kroA200.tsp 42` two times | Same result two times |
 | Missing file, `att48.tsp`, seed `x`, no arguments | `error: ...` with the path where applicable, exit code 1 |
+| Run from `src/` (no optimal length file) | `optimal length: unknown`, stop by stagnation, exit code 0 |
 
 ## Next Steps
 
 After this plan:
 
-1. Threads (as in 1.0.0). Give each child its own generator, seeded from the main generator, so that a seed gives the same run for each thread count. This changes the results of a seed, so do it before you record results. The current interfaces permit this: each operator takes the generator as a parameter, and the threads only read the population, the distance matrix, and the neighbor lists (Beautiful C++, 2.5 (CP.3), p. 97).
+1. Parallel children (as in 1.0.0). Measure first: a sequential solution can be simpler and faster (Tour, 18.7 [9], p. 253). Prefer a parallel algorithm, such as `std::for_each(std::execution::par, ...)`, to direct use of threads (Tour, 18.7 [11], p. 253). On this machine, GCC 16.2 has no TBB, so `std::execution::par` runs on one thread only (`c++config.h` selects the serial backend; a test used 1 thread). Install TBB first, or use `std::jthread` (Tour, 18.7 [14], p. 254). Give each child its own generator, seeded from the main generator, so that a seed gives the same run for each thread count. This changes the results of a seed, so do it before you record results. The current interfaces permit this: each operator takes the generator as a parameter, and the threads only read the population, the distance matrix, and the neighbor lists (Beautiful C++, 2.5 (CP.3), p. 97).
 2. Partial work queue for 2-opt (Merz 4.3, p. 326): start only at nodes of edges that are not in both parents. It was 1.5 to 2 times faster in the prototype.
 3. Test duplicate removal again with more runs.
 

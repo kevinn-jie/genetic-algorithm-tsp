@@ -13,6 +13,8 @@ int compute_distance(Node const& node1, Node const& node2) noexcept
     return static_cast<int>(distance + 0.5);
 }
 
+// TODO: rename the member distance_matrix to, for example, distances (in the other modules, distance_matrix is a DistanceMatrix object; here it is the vector in that object)
+//       See: A Tour of C++, 1.10 [24], p. 19
 export class DistanceMatrix
 {
 public:
