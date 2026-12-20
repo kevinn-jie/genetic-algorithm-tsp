@@ -75,11 +75,7 @@ The full pipeline works. All modules put their names in `namespace tsp`. The pla
 Build from the repository root, in PowerShell. The file order is the dependency order. `gcm.cache/` and `build/` are git-ignored.
 
 ```powershell
-g++ -std=c++20 -fmodules --compile-std-module -O2 -Wall -Wextra -Wpedantic `
-    src/instance.cppm src/distance.cppm src/neighbors.cppm src/population.cppm `
-    src/two_opt.cppm src/selection.cppm src/crossover.cppm src/mutation.cppm `
-    src/optimal_length.cppm src/genetic_algorithm.cppm src/main.cpp `
-    -o build/genetic_algorithm_tsp.exe
+g++ -std=c++20 -fmodules --compile-std-module -O2 -Wall -Wextra -Wpedantic src/instance.cppm src/distance.cppm src/neighbors.cppm src/population.cppm src/two_opt.cppm src/selection.cppm src/crossover.cppm src/mutation.cppm src/optimal_length.cppm src/genetic_algorithm.cppm src/main.cpp -o build/genetic_algorithm_tsp.exe
 ```
 
 Run from the repository root, because the program reads `res/optimal_tour_lengths.txt` from the working directory. With no seed, the program uses `std::random_device` and prints the seed.
