@@ -52,7 +52,7 @@ Before you write, explain, or review C++ code, read [A Tour of C++: Critical Poi
 
 ### Current State
 
-The user finished the `instance`, `distance`, `neighbors`, `population`, `two_opt`, `selection`, `crossover`, and `mutation` modules. The next step of the pipeline is to run each generation.
+The full pipeline works. All modules put their names in `namespace tsp`. The plan for the pipeline is `.claude/plans/genetic_algorithm.md`. Its "Next Steps" section lists the possible next work: parallel children, a partial 2-opt work queue, and duplicate removal.
 
 | Module | File | Status |
 | --- | --- | --- |
@@ -64,12 +64,33 @@ The user finished the `instance`, `distance`, `neighbors`, `population`, `two_op
 | `selection` | `src/selection.cppm` | Done |
 | `crossover` | `src/crossover.cppm` | Done |
 | `mutation` | `src/mutation.cppm` | Done |
+| `optimal_length` | `src/optimal_length.cppm` | Done |
+| `genetic_algorithm` | `src/genetic_algorithm.cppm` | Done |
+| `main` | `src/main.cpp` | Done |
 
 ## Commands and Workflows
 
 ### Build and Test
 
-Nothing here yet.
+Build from the repository root, in PowerShell. The file order is the dependency order. `gcm.cache/` and `build/` are git-ignored.
+
+```powershell
+g++ -std=c++20 -fmodules --compile-std-module -O2 -Wall -Wextra -Wpedantic `
+    src/instance.cppm src/distance.cppm src/neighbors.cppm src/population.cppm `
+    src/two_opt.cppm src/selection.cppm src/crossover.cppm src/mutation.cppm `
+    src/optimal_length.cppm src/genetic_algorithm.cppm src/main.cpp `
+    -o build/genetic_algorithm_tsp.exe
+```
+
+Run from the repository root, because the program reads `res/optimal_tour_lengths.txt` from the working directory. With no seed, the program uses `std::random_device` and prints the seed.
+
+```powershell
+build/genetic_algorithm_tsp.exe res/tsp/kroA200.tsp 42
+```
+
+* Git Bash finds `/mingw64/bin/libstdc++-6.dll` first, and the program then exits with code 127 and no message. In Git Bash, add `-static` to the build command.
+* Use `--compile-std-module` only in a command that also compiles all modules. If a later command compiles `std` again, the modules fail with "CRC mismatch".
+* The repository has no test files. The tests are in the "Tests" section of the plan.
 
 ## Project Documentation References
 

@@ -14,13 +14,11 @@ export [[nodiscard]] Individual const& select_parent(std::span<Individual const>
 {
     if (population.empty())
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"population is empty"};
     }
 
     if (tournament_size <= 0)
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"tournament size must be more than 0"};
     }
 
@@ -46,7 +44,6 @@ export [[nodiscard]] Individual const& find_elite(std::span<Individual const> po
 {
     if (population.empty())
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"population is empty"};
     }
 

@@ -27,7 +27,6 @@ public:
     {
         if (dimension == 0)
         {
-            // TODO: main adds "error: "
             throw std::invalid_argument{"distance matrix is empty"};
         }
 
@@ -47,7 +46,6 @@ public:
     {
         if (node1 < 0 || static_cast<std::size_t>(node1) >= dimension || node2 < 0 || static_cast<std::size_t>(node2) >= dimension)
         {
-            // TODO: main adds "error: "
             throw std::out_of_range{"node is not in distance matrix"};
         }
 
@@ -70,7 +68,6 @@ export long long compute_tour_length(std::span<int const> tour, DistanceMatrix c
     // NOTE: back() and front() of empty span are undefined behavior
     if (tour.empty())
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"tour is empty"};
     }
 

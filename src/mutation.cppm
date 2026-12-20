@@ -28,14 +28,12 @@ export [[nodiscard]] std::vector<int> apply_swap_mutation(std::vector<int> tour,
 {
     if (tour.empty())
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"tour is empty"};
     }
 
     // NOTE: Comparison with NaN is false, so this form also rejects NaN
     if (!(mutation_rate >= 0.0 && mutation_rate <= 1.0))
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"mutation rate must be from 0 to 1"};
     }
 

@@ -22,7 +22,6 @@ public:
     {
         if (tour.size() != dimension)
         {
-            // TODO: main adds "error: "
             throw std::invalid_argument{"tour must have each node one time"};
         }
 
@@ -34,7 +33,6 @@ public:
 
             if (node < 0 || node >= node_count || get_position(node) != no_position)
             {
-                // TODO: main adds "error: "
                 throw std::invalid_argument{"tour must have each node one time"};
             }
 
@@ -145,7 +143,6 @@ public:
         {
             if (node < 0 || static_cast<std::size_t>(node) >= dimension)
             {
-                // TODO: main adds "error: "
                 throw std::invalid_argument{"start node is not in tour"};
             }
 

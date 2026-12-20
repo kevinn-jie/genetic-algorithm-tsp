@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `selection` module, which selects parents with a tournament and finds the elite individual.
 - The `crossover` module, which makes a child tour from two parents with order crossover (OX).
 - The `mutation` module, which exchanges two random nodes of a tour with a given probability (swap mutation).
+- The `optimal_length` module, which reads the known optimal tour length of an instance.
 
 ### Changed
 

@@ -46,14 +46,12 @@ export [[nodiscard]] std::vector<int> apply_order_crossover(Individual const& se
 
     if (segment_tour.size() != order_tour.size())
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"parents must have same number of nodes"};
     }
 
     // NOTE: Tour is empty only after move from Individual
     if (segment_tour.empty())
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"parents are empty"};
     }
 

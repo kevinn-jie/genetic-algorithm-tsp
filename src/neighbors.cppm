@@ -46,7 +46,6 @@ public:
     {
         if (requested_count <= 0)
         {
-            // TODO: main adds "error: "
             throw std::invalid_argument{"neighbor count must be more than 0"};
         }
 
@@ -67,7 +66,6 @@ public:
     {
         if (node < 0 || static_cast<std::size_t>(node) >= dimension)
         {
-            // TODO: main adds "error: "
             throw std::out_of_range{"node is not in neighbor lists"};
         }
 

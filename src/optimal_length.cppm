@@ -58,7 +58,6 @@ export [[nodiscard]] std::optional<long long> find_optimal_length(std::filesyste
 
         if (!entry)
         {
-            // TODO: main adds "error: "
             throw std::runtime_error{"invalid line in " + file_path.string()};
         }
 

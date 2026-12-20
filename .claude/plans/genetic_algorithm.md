@@ -93,7 +93,7 @@ Small instances (eil51, berlin52, kroA100, ch150, a280) found the optimum in 19 
 ### `genetic_algorithm`
 
 ```cpp
-// NOTE: All exports go in the project namespace (see TODO(architecture) in src/instance.cppm)
+// NOTE: All declarations go in namespace tsp, as in the other modules
 export inline constexpr int default_maximum_generation_count{10'000};
 export inline constexpr int default_stagnation_limit{200};
 
@@ -179,7 +179,7 @@ genetic_algorithm_tsp <instance.tsp> [seed]
 ```
 
 * With no seed, use `std::random_device{}()`. Always print the seed, so you can repeat the run.
-* Print the instance name, seed, elite length, number of generations, stop reason, and percent error if the optimum is known. If it is not known, print `optimal length: unknown`, so that a wrong working directory is visible.
+* Print the instance name, seed, elite length, number of generations, stop reason, and `percent error:` if the optimum is known (not `error:`, because that looks like an error message). If it is not known, print `optimal length: unknown`, so that a wrong working directory is visible.
 * Use `'\n'`, not `std::endl` (Tour, 11.10 [4], p. 154). Use `std::cout` for the result and `std::cerr` for errors (Tour, 11.10 [6], p. 154).
 * `res/optimal_tour_lengths.txt` is relative to the working directory. Run the program from the repository root.
 
@@ -203,16 +203,16 @@ Decision from the review: each module that reads a file adds the file path to it
 1. ~~Add the file path in the `instance` module.~~ Done.
 2. Do the namespace `TODO(architecture)` in `src/instance.cppm`, because the new modules must use the namespace too. The other `TODO` comments from the second review can wait.
 3. ~~Make `src/optimal_length.cppm`.~~ Done. 14 tests pass: known names, unknown names, a missing file, CRLF and LF files, blank lines, and five types of ill-formed lines.
-4. Make `src/genetic_algorithm.cppm` with the structs and the enum.
-5. Write `validate_settings`, `make_improved_individual`, `make_child_tour`, `make_record`, and `find_stop_reason`.
-6. Write `make_next_population`.
-7. Write `run_genetic_algorithm`:
+4. ~~Make `src/genetic_algorithm.cppm` with the structs and the enum.~~ Done. The module imports only `population`, `selection`, and `mutation` now; steps 5 to 7 add the other imports.
+5. (Done) Write `validate_settings`, `make_improved_individual`, `make_child_tour`, `make_record`, and `find_stop_reason`.
+6. (Done) Write `make_next_population`.
+7. (Done) Write `run_genetic_algorithm`:
     * Validate the settings.
     * Make the population, then replace each individual with `make_improved_individual`.
     * Add the first record. Then loop until `find_stop_reason` returns a value.
     * Reset the stagnation count to 0 when the elite length decreases; else add 1.
-8. Write `src/main.cpp`.
-9. Build and do the tests below.
+8. (Done) Write `src/main.cpp`.
+9. (Done) Build and do the tests below.
 10. Update `CLAUDE.md` (status table and "Build and Test") and `CHANGELOG.md` (use the `update-changelog` skill).
 
 ## Build

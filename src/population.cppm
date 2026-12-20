@@ -34,7 +34,6 @@ std::vector<int> validate_tour(std::vector<int> tour, std::size_t dimension)
 {
     if (!is_valid_tour(tour, dimension))
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"tour must have each node one time"};
     }
 
@@ -86,7 +85,6 @@ export std::vector<Individual> make_population(DistanceMatrix const& distance_ma
 {
     if (population_size <= 0)
     {
-        // TODO: main adds "error: "
         throw std::invalid_argument{"population size must be more than 0"};
     }
 

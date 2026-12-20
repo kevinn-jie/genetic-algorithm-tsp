@@ -59,13 +59,11 @@ std::size_t read_dimension(std::string_view substring)
 
     if (error_code != std::errc{} || end_index != last_character_index || dimension == 0)
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"invalid DIMENSION in "};
     }
 
     if (dimension > maximum_dimension)
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"DIMENSION is more than " + std::to_string(maximum_dimension) + " in "};
     }
 
@@ -77,7 +75,6 @@ void check_type(std::string const& data)
     // NOTE: Some TSPLIB files have comment after type
     if (data != "TSP" && !data.starts_with("TSP "))
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"TYPE " + data + " is not supported in "};
     }
 }
@@ -87,7 +84,6 @@ std::string read_edge_weight_type(std::string const& data)
     // NOTE: Distance module calculates only EUC_2D distances
     if (data != "EUC_2D")
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"EDGE_WEIGHT_TYPE " + data + " is not supported in "};
     }
 
@@ -98,13 +94,11 @@ void check_specification(Specification const& specification)
 {
     if (specification.dimension == 0)
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"cannot find DIMENSION in "};
     }
 
     if (specification.edge_weight_type.empty())
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"cannot find EDGE_WEIGHT_TYPE in "};
     }
 }
@@ -118,7 +112,6 @@ Specification read_specification(std::istream& file)
     {
         if (line.starts_with("FIXED_EDGES_SECTION"))
         {
-            // TODO: main adds "error: "
             throw std::runtime_error{"FIXED_EDGES_SECTION is not supported in "};
         }
 
@@ -155,7 +148,6 @@ Specification read_specification(std::istream& file)
         }
     }
 
-    // TODO: main adds "error: "
     throw std::runtime_error{"cannot find NODE_COORD_SECTION in "};
 }
 
@@ -171,13 +163,11 @@ std::vector<Node> read_node_vector(std::istream& file, std::size_t dimension)
     {
         if (std::cmp_not_equal(node_number, node_vector.size() + 1))
         {
-            // TODO: main adds "error: "
             throw std::runtime_error{"node " + std::to_string(node_number) + " is out of order in "};
         }
 
         if (std::abs(node_x_coordinate) > maximum_coordinate || std::abs(node_y_coordinate) > maximum_coordinate)
         {
-            // TODO: main adds "error: "
             throw std::runtime_error{"coordinate of node " + std::to_string(node_number) + " is too large in "};
         }
 
@@ -186,7 +176,6 @@ std::vector<Node> read_node_vector(std::istream& file, std::size_t dimension)
 
     if (node_vector.size() != dimension)
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"node count differs from DIMENSION in "};
     }
 
@@ -195,7 +184,6 @@ std::vector<Node> read_node_vector(std::istream& file, std::size_t dimension)
     // NOTE: TSPLIB95 says that EOF is optional
     if (file >> remaining_text && remaining_text != "EOF")
     {
-        // TODO: main adds "error: "
         throw std::runtime_error{"unexpected text after last node in "};
     }
 
@@ -213,7 +201,6 @@ std::vector<Node> read_node_file(std::filesystem::path const& file_path)
 
         if (!file)
         {
-            // TODO: main adds "error: "
             throw std::runtime_error{"cannot open "};
         }
 
