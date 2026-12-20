@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `neighbors` module, which gives the nearest nodes of each node.
 - The `population` module, which makes a random initial population.
 - The `two_opt` module, which makes a tour shorter with 2-opt local search.
+- The `selection` module, which selects parents with a tournament and finds the elite individual.
 
 ### Changed
 

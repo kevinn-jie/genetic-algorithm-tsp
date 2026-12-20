@@ -6,6 +6,7 @@ import population;
 export inline constexpr int default_tournament_size{3};
 
 // NOTE: tournament_size must be more than 0
+// NOTE: Returned reference is valid only while population exists and does not change
 export [[nodiscard]] Individual const& select_parent(std::span<Individual const> population, std::mt19937& generator, int tournament_size = default_tournament_size)
 {
     if (population.empty())
@@ -37,6 +38,7 @@ export [[nodiscard]] Individual const& select_parent(std::span<Individual const>
     return population[winner_index];
 }
 
+// NOTE: Returned reference is valid only while population exists and does not change
 export [[nodiscard]] Individual const& find_elite(std::span<Individual const> population)
 {
     if (population.empty())
