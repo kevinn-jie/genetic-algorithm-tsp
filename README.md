@@ -4,6 +4,12 @@
 
 Completed, but still open.
 
+
+
+<br>
+
+
+
 ## Possible Improvements
 
 * Giving more control to the user
@@ -13,6 +19,12 @@ Completed, but still open.
 * Terminal log display
 * Show run time
 * Add time limits as stopping conditions
+
+
+
+<br>
+
+
 
 ## Identified Problems
 
